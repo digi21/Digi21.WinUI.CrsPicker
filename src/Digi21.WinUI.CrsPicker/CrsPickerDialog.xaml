@@ -24,7 +24,8 @@
     <StackPanel Width="920" Margin="0,0,16,0" Spacing="8">
         <!-- Text that the application passes in CrsPickerOptions.Subtitle. -->
         <TextBlock Text="{x:Bind VM.Subtitle}" TextWrapping="Wrap" Visibility="{x:Bind VM.HasSubtitle}" />
-        <CheckBox x:Uid="UnknownCrsCheck" Content="Sistema de referencia de coordenadas desconocido"
+        <!-- The vertical margin keeps the keyboard focus rectangle of the check box clear of the subtitle and the category list. -->
+        <CheckBox x:Uid="UnknownCrsCheck" Content="Sistema de referencia de coordenadas desconocido" Margin="0,4,0,4"
                   Visibility="{x:Bind VM.OffersUnknownCrs}" IsChecked="{x:Bind VM.IsCrsUnknown, Mode=TwoWay}" />
 
     <Grid ColumnSpacing="12">
@@ -61,7 +62,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBox x:Uid="SearchBox" Grid.Row="0" PlaceholderText="Buscar por código EPSG o nombre…"
+                    <TextBox x:Name="SearchBox" x:Uid="SearchBox" Grid.Row="0" PlaceholderText="Buscar por código EPSG o nombre…"
                              Text="{x:Bind VM.ListSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <ListView Grid.Row="1" SelectionMode="Single"
                               ItemsSource="{x:Bind VM.ListItems, Mode=OneWay}"
@@ -92,7 +93,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock x:Uid="HorizontalLabel" Grid.Row="0" Text="Sistema de coordenadas horizontal"
                                    Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                        <TextBox x:Uid="HorizontalSearchBox" Grid.Row="1" PlaceholderText="Buscar un sistema de coordenadas horizontal (proyectado o geográfico)…"
+                        <TextBox x:Name="HorizontalSearchBox" x:Uid="HorizontalSearchBox" Grid.Row="1" PlaceholderText="Buscar un sistema de coordenadas horizontal (proyectado o geográfico)…"
                                  Text="{x:Bind VM.HorizontalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <ListView Grid.Row="2" SelectionMode="Single"
                                   ItemsSource="{x:Bind VM.HorizontalItems, Mode=OneWay}"
@@ -147,7 +148,7 @@
                         <Button x:Uid="ImportPrjButton" Content="Importar .prj…" Command="{x:Bind VM.ImportWktFromFileCommand}" />
                         <Button x:Uid="ValidateButton" Content="Validar" Command="{x:Bind VM.ValidateManualCommand}" />
                     </StackPanel>
-                    <TextBox x:Uid="ManualWktBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap"
+                    <TextBox x:Name="ManualWktBox" x:Uid="ManualWktBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap"
                              FontFamily="Consolas" PlaceholderText="Pega aquí el WKT del sistema de coordenadas…"
                              Text="{x:Bind VM.ManualWkt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              ScrollViewer.VerticalScrollBarVisibility="Auto" />

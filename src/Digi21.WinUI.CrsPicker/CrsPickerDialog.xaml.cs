@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
@@ -15,7 +16,20 @@ public sealed partial class CrsPickerDialog : ContentDialog
         InitializeComponent();
         VM.PropertyChanged += OnViewModelPropertyChanged;
         Closed += (_, _) => VM.PropertyChanged -= OnViewModelPropertyChanged;
+
+        // When the unknown-system check box is visible, ContentDialog initially gives it keyboard focus. When the categories are enabled
+        // and the visible category has a text box, the Opened handler focuses that text box so that the user can enter text immediately.
+        Opened += (_, _) => GetInitialFocusTextBox()?.Focus(FocusState.Programmatic);
     }
+
+    // GetInitialFocusTextBox returns the text box of the visible category, or null when the unknown-system check box disables the
+    // categories or when the favorites category, which has no text box, is visible.
+    private TextBox? GetInitialFocusTextBox() =>
+        VM.IsCrsUnknown ? null
+        : VM.IsListMode ? SearchBox
+        : VM.IsCompoundMode ? HorizontalSearchBox
+        : VM.IsManualMode ? ManualWktBox
+        : null;
 
     // A ComboBox does not redraw its closed box when the Content of the selected item changes. When StandardAxisLabel
     // changes and the first item is selected, this handler clears and restores the selection to redraw the item.
