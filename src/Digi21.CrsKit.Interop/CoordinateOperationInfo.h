@@ -7,14 +7,14 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
     {
         CoordinateOperationInfo() = default;
         CoordinateOperationInfo(int32_t code, hstring const& name, hstring const& type,
-                                winrt::Windows::Foundation::IReference<double> const& accuracy,
+                                winrt::Windows::Foundation::IReference<double> const& accuracyMetres,
                                 hstring const& scope, hstring const& remarks, int32_t methodCode,
                                 hstring const& areaOfUse, hstring const& gridFiles);
 
         int32_t Code();
         hstring Name();
         hstring Type();
-        winrt::Windows::Foundation::IReference<double> Accuracy();
+        winrt::Windows::Foundation::IReference<double> AccuracyMetres();
         hstring Scope();
         hstring Remarks();
         int32_t MethodCode();
@@ -25,7 +25,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         int32_t _code{};
         hstring _name;
         hstring _type;
-        winrt::Windows::Foundation::IReference<double> _accuracy{ nullptr };
+        winrt::Windows::Foundation::IReference<double> _accuracyMetres{ nullptr };
         hstring _scope;
         hstring _remarks;
         int32_t _methodCode{};

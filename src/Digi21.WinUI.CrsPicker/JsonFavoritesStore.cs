@@ -6,13 +6,13 @@ using System.Text.Json;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// The memorized systems (name -> WKT), stored as JSON in the file that CrsPickerOptions.FavoritesFilePath names.
+// The favorite coordinate reference systems (name -> WKT), stored as JSON in the file that CrsPickerOptions.FavoritesFilePath names.
 internal sealed class JsonFavoritesStore(string filePath)
 {
 
     public IReadOnlyList<CrsSelection> Load()
     {
-        var map = LoadMap();
+        var map = LoadFavoriteWktsByDisplayName();
         return map.Select(kv => new CrsSelection(kv.Key, kv.Value))
                   .OrderBy(s => s.DisplayName, StringComparer.CurrentCultureIgnoreCase)
                   .ToList();
@@ -20,18 +20,19 @@ internal sealed class JsonFavoritesStore(string filePath)
 
     public void Add(CrsSelection selection)
     {
-        var map = LoadMap();
-        map[selection.DisplayName] = selection.Wkt; // name is the key, like nativo's "memorized" entries
+        var map = LoadFavoriteWktsByDisplayName();
+        // The display name is the JSON key: saving a favorite with an existing name replaces its WKT.
+        map[selection.DisplayName] = selection.Wkt;
         Save(map);
     }
 
     public void Remove(string displayName)
     {
-        var map = LoadMap();
+        var map = LoadFavoriteWktsByDisplayName();
         if (map.Remove(displayName)) Save(map);
     }
 
-    private Dictionary<string, string> LoadMap()
+    private Dictionary<string, string> LoadFavoriteWktsByDisplayName()
     {
         try
         {

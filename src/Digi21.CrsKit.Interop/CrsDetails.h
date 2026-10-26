@@ -8,7 +8,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         CrsDetails() = default;
         CrsDetails(int32_t code, hstring const& name, hstring const& kind, int32_t axisCount,
                    hstring const& areaOfUse, hstring const& datumName, hstring const& datumOrigin,
-                   hstring const& primeMeridian, hstring const& ellipsoid);
+                   hstring const& primeMeridianName, hstring const& ellipsoidName);
 
         int32_t Code();
         hstring Name();
@@ -17,8 +17,8 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         hstring AreaOfUse();
         hstring DatumName();
         hstring DatumOrigin();
-        hstring PrimeMeridian();
-        hstring Ellipsoid();
+        hstring PrimeMeridianName();
+        hstring EllipsoidName();
 
     private:
         int32_t _code{};
@@ -28,8 +28,8 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         hstring _areaOfUse;
         hstring _datumName;
         hstring _datumOrigin;
-        hstring _primeMeridian;
-        hstring _ellipsoid;
+        hstring _primeMeridianName;
+        hstring _ellipsoidName;
     };
 }
 

@@ -6,10 +6,10 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
 {
     CrsDetails::CrsDetails(int32_t code, hstring const& name, hstring const& kind, int32_t axisCount,
                            hstring const& areaOfUse, hstring const& datumName, hstring const& datumOrigin,
-                           hstring const& primeMeridian, hstring const& ellipsoid)
+                           hstring const& primeMeridianName, hstring const& ellipsoidName)
         : _code{ code }, _name{ name }, _kind{ kind }, _axisCount{ axisCount }, _areaOfUse{ areaOfUse }
-        , _datumName{ datumName }, _datumOrigin{ datumOrigin }, _primeMeridian{ primeMeridian }
-        , _ellipsoid{ ellipsoid }
+        , _datumName{ datumName }, _datumOrigin{ datumOrigin }, _primeMeridianName{ primeMeridianName }
+        , _ellipsoidName{ ellipsoidName }
     {
     }
 
@@ -20,6 +20,6 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
     hstring CrsDetails::AreaOfUse() { return _areaOfUse; }
     hstring CrsDetails::DatumName() { return _datumName; }
     hstring CrsDetails::DatumOrigin() { return _datumOrigin; }
-    hstring CrsDetails::PrimeMeridian() { return _primeMeridian; }
-    hstring CrsDetails::Ellipsoid() { return _ellipsoid; }
+    hstring CrsDetails::PrimeMeridianName() { return _primeMeridianName; }
+    hstring CrsDetails::EllipsoidName() { return _ellipsoidName; }
 }

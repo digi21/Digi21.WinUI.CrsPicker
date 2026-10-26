@@ -15,9 +15,8 @@ namespace
     std::once_flag g_initFlag;
     std::atomic<bool> g_initialized{ false };
 
-    // Translate CrsKit's std::exception failures into a projected WinRT error so
-    // the C# layer sees a clean managed exception instead of a crash.
-    [[noreturn]] void Rethrow(std::exception const& e)
+    // Converts a CrsKit std::exception to winrt::hresult_error with E_FAIL and the original error message.
+    [[noreturn]] void ThrowWinrtError(std::exception const& e)
     {
         throw winrt::hresult_error(E_FAIL, winrt::to_hstring(e.what()));
     }
@@ -31,11 +30,11 @@ namespace
 
     std::shared_ptr<CoordinateSystem> MakeCoordinateSystem(int code)
     {
-        auto cs = GetCoordinateSystemAuthorityFactory()->CreateCoordinateSystem(code);
-        if (!cs)
+        auto coordinateSystem = GetCoordinateSystemAuthorityFactory()->CreateCoordinateSystem(code);
+        if (!coordinateSystem)
             throw winrt::hresult_error(
                 E_FAIL, winrt::to_hstring(std::format("Unknown or unsupported EPSG coordinate system: {}.", code)));
-        return cs;
+        return coordinateSystem;
     }
 
     // Marshal one native candidate operation into its projected read-only view.
@@ -66,36 +65,36 @@ namespace
     }
 
     std::shared_ptr<CoordinateSystem> ApplyAxisOrder(
-        std::shared_ptr<CoordinateSystem> const& cs, winrt::Digi21::CrsKit::Interop::AxisOrder order)
+        std::shared_ptr<CoordinateSystem> const& coordinateSystem, winrt::Digi21::CrsKit::Interop::AxisOrder order)
     {
         switch (order)
         {
         case winrt::Digi21::CrsKit::Interop::AxisOrder::EastNorth:
-            return GetCoordinateSystemFactory()->ModifyWithAxisEastNorth(cs);
+            return GetCoordinateSystemFactory()->ModifyWithAxisEastNorth(coordinateSystem);
         case winrt::Digi21::CrsKit::Interop::AxisOrder::NorthEast:
-            return GetCoordinateSystemFactory()->ModifyWithAxisNorthEast(cs);
+            return GetCoordinateSystemFactory()->ModifyWithAxisNorthEast(coordinateSystem);
         default:
-            return cs;
+            return coordinateSystem;
         }
     }
 }
 
 namespace winrt::Digi21::CrsKit::Interop::implementation
 {
-    void CrsEngine::Initialize(hstring const& sqlitePath, hstring const& dataDirectory)
+    void CrsEngine::Initialize(hstring const& epsgDatabaseFilePath, hstring const& gridFilesDirectoryPath)
     {
         try
         {
             std::call_once(g_initFlag, [&]()
             {
-                ::CrsKit::Initialize(std::make_shared<Epsg::SQliteProvider>(winrt::to_string(sqlitePath)));
-                if (!dataDirectory.empty())
-                    ::CrsKit::GetDefaultContext()->dataDirectory = winrt::to_string(dataDirectory);
+                ::CrsKit::Initialize(std::make_shared<Epsg::SQliteProvider>(winrt::to_string(epsgDatabaseFilePath)));
+                if (!gridFilesDirectoryPath.empty())
+                    ::CrsKit::GetDefaultContext()->dataDirectory = winrt::to_string(gridFilesDirectoryPath);
                 g_initialized.store(true);
             });
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     bool CrsEngine::IsInitialized()
@@ -110,7 +109,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
     }
 
     winrt::Windows::Foundation::Collections::IVector<winrt::Digi21::CrsKit::Interop::CrsInfo>
-        CrsEngine::Enumerate(hstring const& kind)
+        CrsEngine::EnumerateCoordinateSystems(hstring const& kind)
     {
         EnsureInitialized();
         try
@@ -122,7 +121,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return result;
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::GetName(int32_t code)
@@ -130,7 +129,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try { return winrt::to_hstring(MakeCoordinateSystem(code)->GetName()); }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::GetAreaOfUse(int32_t code)
@@ -138,7 +137,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try { return winrt::to_hstring(GetCoordinateSystemAuthorityFactory()->GetDescriptionAreaApplicationCrs(code)); }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::GetWkt(int32_t code)
@@ -146,7 +145,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try { return winrt::to_hstring(MakeCoordinateSystem(code)->GetWkt()); }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     winrt::Digi21::CrsKit::Interop::CrsDetails CrsEngine::GetDetails(int32_t code)
@@ -154,40 +153,40 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try
         {
-            auto const f = GetCoordinateSystemAuthorityFactory();
-            auto tryStr = [](auto fn) -> hstring
+            auto const coordinateSystemAuthorityFactory = GetCoordinateSystemAuthorityFactory();
+            auto getStringOrEmpty = [](auto getString) -> hstring
             {
-                try { return winrt::to_hstring(fn()); } catch (...) { return {}; }
+                try { return winrt::to_hstring(getString()); } catch (...) { return {}; }
             };
 
-            hstring const name = tryStr([&] { return MakeCoordinateSystem(code)->GetName(); });
-            hstring const kind = tryStr([&] { return f->GetKindOfCoordinateSystem(code); });
-            hstring const area = tryStr([&] { return f->GetDescriptionAreaApplicationCrs(code); });
+            hstring const name = getStringOrEmpty([&] { return MakeCoordinateSystem(code)->GetName(); });
+            hstring const kind = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetKindOfCoordinateSystem(code); });
+            hstring const area = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetDescriptionAreaApplicationCrs(code); });
 
             int32_t axisCount{};
             try
             {
                 axisCount = static_cast<int32_t>(
-                    f->GetAxisOfCoordinateSystem(f->GetCodeOfCoordinateSystemAssociatedWithCrs(code)).size());
+                    coordinateSystemAuthorityFactory->GetAxisOfCoordinateSystem(coordinateSystemAuthorityFactory->GetCodeOfCoordinateSystemAssociatedWithCrs(code)).size());
             }
             catch (...) {}
 
             hstring datumName, datumOrigin, meridian, ellipsoid;
             try
             {
-                int const datumCode = f->GetCodeOfDatumAssociatedWithCrs(code);
-                datumName = tryStr([&] { return f->GetNameOfDatum(datumCode); });
-                datumOrigin = tryStr([&] { return f->GetOriginDescriptionOfDatum(datumCode); });
-                ellipsoid = tryStr([&] { return f->GetNameOfEllipsoid(f->GetCodeOfEllipsoidAssociatedWithDatum(datumCode)); });
+                int const datumCode = coordinateSystemAuthorityFactory->GetCodeOfDatumAssociatedWithCrs(code);
+                datumName = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetNameOfDatum(datumCode); });
+                datumOrigin = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetOriginDescriptionOfDatum(datumCode); });
+                ellipsoid = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetNameOfEllipsoid(coordinateSystemAuthorityFactory->GetCodeOfEllipsoidAssociatedWithDatum(datumCode)); });
             }
             catch (...) {}
-            meridian = tryStr([&] { return f->GetNameOfPrimeMeridian(f->GetCodeOfPrimeMeridianAssociatedWithCrs(code)); });
+            meridian = getStringOrEmpty([&] { return coordinateSystemAuthorityFactory->GetNameOfPrimeMeridian(coordinateSystemAuthorityFactory->GetCodeOfPrimeMeridianAssociatedWithCrs(code)); });
 
             return winrt::make<implementation::CrsDetails>(
                 code, name, kind, axisCount, area, datumName, datumOrigin, meridian, ellipsoid);
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::GetWktWithAxisOrder(int32_t code, winrt::Digi21::CrsKit::Interop::AxisOrder order)
@@ -195,7 +194,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try { return winrt::to_hstring(ApplyAxisOrder(MakeCoordinateSystem(code), order)->GetWkt()); }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::GetStandardAxisLabel(int32_t code)
@@ -203,16 +202,16 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try
         {
-            auto const cs = MakeCoordinateSystem(code);
+            auto const coordinateSystem = MakeCoordinateSystem(code);
             // The horizontal order is defined by the first two axes; use their real
             // catalogue names (EPSG abbreviations) rather than a hard-coded mapping.
-            int const dimension = cs->GetDimension();
+            int const dimension = coordinateSystem->GetDimension();
             int const count = dimension < 2 ? dimension : 2;
             std::string label;
-            for (int i = 0; i < count; ++i)
+            for (int axisIndex = 0; axisIndex < count; ++axisIndex)
             {
                 std::string name;
-                try { name = cs->GetAxis(i).GetName(); } catch (...) {}
+                try { name = coordinateSystem->GetAxis(axisIndex).GetName(); } catch (...) {}
                 if (name.empty()) continue;
                 if (!label.empty()) label += "-";
                 label += name;
@@ -234,21 +233,21 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return winrt::to_hstring(compound->GetWkt());
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
-    hstring CrsEngine::GetNameOfWkt(hstring const& wkt)
+    hstring CrsEngine::GetCrsNameFromWkt(hstring const& wkt)
     {
         EnsureInitialized();
         try
         {
-            auto const cs = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(wkt));
-            if (!cs)
+            auto const coordinateSystem = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(wkt));
+            if (!coordinateSystem)
                 throw winrt::hresult_error(E_FAIL, L"The WKT is not a valid coordinate reference system.");
-            return winrt::to_hstring(cs->GetName());
+            return winrt::to_hstring(coordinateSystem->GetName());
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     hstring CrsEngine::DescribeAxes(hstring const& wkt)
@@ -256,8 +255,8 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         EnsureInitialized();
         try
         {
-            auto const cs = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(wkt));
-            if (!cs)
+            auto const coordinateSystem = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(wkt));
+            if (!coordinateSystem)
                 throw winrt::hresult_error(E_FAIL, L"The WKT is not a valid coordinate reference system.");
 
             auto unitName = [](AnyUnit const& u) -> std::string
@@ -266,13 +265,13 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             };
 
             std::string result;
-            int const dimension = cs->GetDimension();
-            for (int i = 0; i < dimension; ++i)
+            int const dimension = coordinateSystem->GetDimension();
+            for (int axisIndex = 0; axisIndex < dimension; ++axisIndex)
             {
                 std::string axisName, unit;
-                try { axisName = cs->GetAxis(i).GetName(); } catch (...) {}
-                try { unit = unitName(cs->GetUnits(i)); } catch (...) {}
-                if (axisName.empty()) axisName = std::format("Axis {}", i + 1);
+                try { axisName = coordinateSystem->GetAxis(axisIndex).GetName(); } catch (...) {}
+                try { unit = unitName(coordinateSystem->GetUnits(axisIndex)); } catch (...) {}
+                if (axisName.empty()) axisName = std::format("Axis {}", axisIndex + 1);
 
                 if (!result.empty()) result += ", ";
                 result += axisName;
@@ -281,7 +280,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return winrt::to_hstring(result);
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     winrt::Digi21::CrsKit::Interop::Transformation CrsEngine::CreateTransformation(int32_t sourceCode, int32_t targetCode)
@@ -295,7 +294,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return winrt::make<implementation::Transformation>(ct);
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     winrt::Digi21::CrsKit::Interop::Transformation CrsEngine::CreateTransformationFromWkt(
@@ -310,7 +309,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return winrt::make<implementation::Transformation>(ct);
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     winrt::Windows::Foundation::Collections::IVectorView<winrt::Digi21::CrsKit::Interop::CoordinateOperationInfo>
@@ -322,18 +321,18 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             auto const source = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(sourceWkt));
             auto const target = GetCoordinateSystemFactory()->CreateFromWkt(winrt::to_string(targetWkt));
 
-            // CrsKit invokes selectOperation only when more than one operation applies. We use it
-            // purely to CAPTURE the candidate list (the transform it then builds is discarded).
-            std::vector<CoordinateOperation> captured;
-            bool capturedOk{ false };
+            // CrsKit invokes selectOperation only when more than one operation applies. The callback stores the candidate
+            // operations; this method discards the transformation that CrsKit then builds.
+            std::vector<CoordinateOperation> candidateOperations;
+            bool hasReceivedCandidateOperations{ false };
             CoordinateTransformationOptions options{};
             options.selectOperation =
-                [&captured, &capturedOk](std::string const&, std::string const&,
+                [&candidateOperations, &hasReceivedCandidateOperations](std::string const&, std::string const&,
                                          std::vector<CoordinateOperation> const& ops) -> int
                 {
-                    captured = ops;
-                    capturedOk = true;
-                    return ops.empty() ? 0 : ops.front().Code; // let the throwaway build complete
+                    candidateOperations = ops;
+                    hasReceivedCandidateOperations = true;
+                    return ops.empty() ? 0 : ops.front().Code; // CrsKit builds the discarded transformation with the first operation
                 };
 
             try
@@ -342,18 +341,18 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             }
             catch (...)
             {
-                // Once the list is captured, ignore a build failure of the front operation (a
-                // different candidate may be usable). Only propagate if we never got the list.
-                if (!capturedOk) throw;
+                // After CrsKit has passed the candidate operations, a failure to build the first operation does not propagate:
+                // another candidate may be usable. The failure propagates only if CrsKit did not invoke the callback.
+                if (!hasReceivedCandidateOperations) throw;
             }
 
             auto result = winrt::single_threaded_vector<winrt::Digi21::CrsKit::Interop::CoordinateOperationInfo>();
-            for (auto const& op : captured)
+            for (auto const& op : candidateOperations)
                 result.Append(MakeOperationInfo(op));
             return result.GetView();
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 
     winrt::Digi21::CrsKit::Interop::Transformation CrsEngine::CreateTransformationFromWktWithOperation(
@@ -374,6 +373,6 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
             return winrt::make<implementation::Transformation>(ct);
         }
         catch (winrt::hresult_error const&) { throw; }
-        catch (std::exception const& e) { Rethrow(e); }
+        catch (std::exception const& e) { ThrowWinrtError(e); }
     }
 }

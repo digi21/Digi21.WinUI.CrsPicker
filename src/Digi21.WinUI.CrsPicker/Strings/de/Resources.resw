@@ -55,26 +55,26 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Nach EPSG-Code oder Name suchen…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Horizontales Koordinatensystem</value></data>
-  <data name="HorizontalSuggest.PlaceholderText" xml:space="preserve"><value>Horizontal suchen (projiziert / geografisch)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Horizontal suchen (projiziert / geografisch)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Vertikales Koordinatensystem</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Unbekannt vertikal</value></data>
-  <data name="VerticalSuggest.PlaceholderText" xml:space="preserve"><value>Vertikal suchen…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Vertikal suchen…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>.prj importieren…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Prüfen</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Hier den WKT des Koordinatensystems einfügen…</value></data>
   <data name="RemoveFavButton.Content" xml:space="preserve"><value>Entfernen</value></data>
-  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Achsenausrichtung</value></data>
+  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Achsenreihenfolge</value></data>
   <data name="AxisEastNorthItem.Content" xml:space="preserve"><value>Ost-Nord</value></data>
   <data name="AxisNorthEastItem.Content" xml:space="preserve"><value>Nord-Ost</value></data>
   <data name="CopyWktButton.Content" xml:space="preserve"><value>WKT kopieren</value></data>
   <data name="ExportPrjButton.Content" xml:space="preserve"><value>.prj exportieren…</value></data>
-  <data name="MemorizeButton.Content" xml:space="preserve"><value>Merken</value></data>
+  <data name="SaveFavoriteButton.Content" xml:space="preserve"><value>In Favoriten speichern</value></data>
   <data name="AxisStandard" xml:space="preserve"><value>Standard</value></data>
   <data name="CatGeographic2D" xml:space="preserve"><value>Geografisch 2D</value></data>
   <data name="CatGeographic3D" xml:space="preserve"><value>Geografisch 3D</value></data>
   <data name="CatProjected" xml:space="preserve"><value>Projiziert</value></data>
   <data name="CatVertical" xml:space="preserve"><value>Vertikal</value></data>
-  <data name="CatCompound" xml:space="preserve"><value>Verbund (H+V)</value></data>
+  <data name="CatCompound" xml:space="preserve"><value>Verbund</value></data>
   <data name="CatManual" xml:space="preserve"><value>Manuell (WKT)</value></data>
   <data name="CatFavorites" xml:space="preserve"><value>Favoriten</value></data>
   <data name="DetailNoSelection" xml:space="preserve"><value>(keine Auswahl)</value></data>

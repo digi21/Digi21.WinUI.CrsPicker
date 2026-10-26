@@ -7,11 +7,11 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
     {
         CrsEngine() = default;
 
-        static void Initialize(hstring const& sqlitePath, hstring const& dataDirectory);
+        static void Initialize(hstring const& epsgDatabaseFilePath, hstring const& gridFilesDirectoryPath);
         static bool IsInitialized();
         static hstring GetEpsgVersion();
         static winrt::Windows::Foundation::Collections::IVector<winrt::Digi21::CrsKit::Interop::CrsInfo>
-            Enumerate(hstring const& kind);
+            EnumerateCoordinateSystems(hstring const& kind);
         static hstring GetName(int32_t code);
         static hstring GetAreaOfUse(int32_t code);
         static hstring GetWkt(int32_t code);
@@ -19,7 +19,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         static hstring GetWktWithAxisOrder(int32_t code, winrt::Digi21::CrsKit::Interop::AxisOrder order);
         static hstring GetStandardAxisLabel(int32_t code);
         static hstring GetCompoundWkt(int32_t horizontalCode, int32_t verticalCode);
-        static hstring GetNameOfWkt(hstring const& wkt);
+        static hstring GetCrsNameFromWkt(hstring const& wkt);
         static hstring DescribeAxes(hstring const& wkt);
         static winrt::Digi21::CrsKit::Interop::Transformation CreateTransformation(int32_t sourceCode, int32_t targetCode);
         static winrt::Digi21::CrsKit::Interop::Transformation CreateTransformationFromWkt(

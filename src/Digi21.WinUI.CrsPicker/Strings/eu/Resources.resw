@@ -55,26 +55,26 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Utzi</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu EPSG kodearen edo izenaren arabera…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema horizontala</value></data>
-  <data name="HorizontalSuggest.PlaceholderText" xml:space="preserve"><value>Bilatu horizontala (proiektatua / geografikoa)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu horizontala (proiektatua / geografikoa)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema bertikala</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Bertikal ezezaguna</value></data>
-  <data name="VerticalSuggest.PlaceholderText" xml:space="preserve"><value>Bilatu bertikala…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu bertikala…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>Inportatu .prj…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Balioztatu</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Itsatsi hemen koordenatu-sistemaren WKT…</value></data>
   <data name="RemoveFavButton.Content" xml:space="preserve"><value>Kendu</value></data>
-  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Ardatzen orientazioa</value></data>
+  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Ardatzen ordena</value></data>
   <data name="AxisEastNorthItem.Content" xml:space="preserve"><value>Ekialdea-Iparraldea</value></data>
   <data name="AxisNorthEastItem.Content" xml:space="preserve"><value>Iparraldea-Ekialdea</value></data>
   <data name="CopyWktButton.Content" xml:space="preserve"><value>Kopiatu WKT</value></data>
   <data name="ExportPrjButton.Content" xml:space="preserve"><value>Esportatu .prj…</value></data>
-  <data name="MemorizeButton.Content" xml:space="preserve"><value>Gogoratu</value></data>
+  <data name="SaveFavoriteButton.Content" xml:space="preserve"><value>Gorde gogokoetan</value></data>
   <data name="AxisStandard" xml:space="preserve"><value>Estandarra</value></data>
   <data name="CatGeographic2D" xml:space="preserve"><value>Geografikoa 2D</value></data>
   <data name="CatGeographic3D" xml:space="preserve"><value>Geografikoa 3D</value></data>
   <data name="CatProjected" xml:space="preserve"><value>Proiektatua</value></data>
   <data name="CatVertical" xml:space="preserve"><value>Bertikala</value></data>
-  <data name="CatCompound" xml:space="preserve"><value>Konposatua (H+V)</value></data>
+  <data name="CatCompound" xml:space="preserve"><value>Konposatua</value></data>
   <data name="CatManual" xml:space="preserve"><value>Eskuz (WKT)</value></data>
   <data name="CatFavorites" xml:space="preserve"><value>Gogokoak</value></data>
   <data name="DetailNoSelection" xml:space="preserve"><value>(hautaketarik ez)</value></data>

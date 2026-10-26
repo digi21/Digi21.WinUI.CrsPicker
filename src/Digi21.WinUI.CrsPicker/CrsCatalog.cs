@@ -2,23 +2,23 @@ using Digi21.CrsKit.Interop;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// One CRS row in the picker list/search (code + name); the display caption is precomputed.
+// One CRS row of the picker lists; DisplayName formats the EPSG code and the CRS name when accessed.
 internal sealed record CrsRow(int Code, string Name, string Kind)
 {
-    public string Display => $"EPSG:{Code} — {Name}";
+    public string DisplayName => $"EPSG:{Code} — {Name}";
 }
 
 // Read-only descriptive metadata of a CRS, mapped off the WinRT CrsDetails so the
 // view model stays free of the interop types.
-internal sealed record CrsDetail(
+internal sealed record CrsDetails(
     int Code, string Name, string Kind, int AxisCount, string AreaOfUse,
-    string DatumName, string DatumOrigin, string PrimeMeridian, string Ellipsoid);
+    string DatumName, string DatumOrigin, string PrimeMeridianName, string EllipsoidName);
 
-// Picker-side mirror of Digi21.CrsKit.Interop.AxisOrder (keeps the interop enum out of the view model).
+// Axis order used by the view model; CrsCatalog converts it to Digi21.CrsKit.Interop.AxisOrder.
 internal enum CrsAxisOrder { Default, EastNorth, NorthEast }
 
-// The picker's access to the process-wide CrsEngine. Memoizes the (slow) per-kind enumeration for the
-// lifetime of the process, so reopening the picker does not enumerate the EPSG catalogue again.
+// The picker's access to the process-wide CrsEngine. Caches the list of each requested kind for the lifetime of the
+// process; later requests for the same kind return the cached list.
 internal static class CrsCatalog
 {
     private static readonly Dictionary<string, IReadOnlyList<CrsRow>> EnumerationCache = new();
@@ -30,7 +30,7 @@ internal static class CrsCatalog
         var list = new List<CrsRow>();
         try
         {
-            foreach (var c in CrsEngine.Enumerate(kind))
+            foreach (var c in CrsEngine.EnumerateCoordinateSystems(kind))
                 list.Add(new CrsRow(c.Code, c.Name, c.Kind));
         }
         catch { /* a kind may be absent in a given dataset */ }
@@ -40,24 +40,24 @@ internal static class CrsCatalog
         return list;
     }
 
-    public static CrsDetail GetDetails(int code)
+    public static CrsDetails GetDetails(int code)
     {
         var d = CrsEngine.GetDetails(code);
-        return new CrsDetail(d.Code, d.Name, d.Kind, d.AxisCount, d.AreaOfUse,
-            d.DatumName, d.DatumOrigin, d.PrimeMeridian, d.Ellipsoid);
+        return new CrsDetails(d.Code, d.Name, d.Kind, d.AxisCount, d.AreaOfUse,
+            d.DatumName, d.DatumOrigin, d.PrimeMeridianName, d.EllipsoidName);
     }
 
     public static string GetWktWithAxisOrder(int code, CrsAxisOrder order) =>
-        CrsEngine.GetWktWithAxisOrder(code, Map(order));
+        CrsEngine.GetWktWithAxisOrder(code, ConvertToInteropAxisOrder(order));
 
     public static string GetCompoundWkt(int horizontalCode, int verticalCode) =>
         CrsEngine.GetCompoundWkt(horizontalCode, verticalCode);
 
-    public static string GetNameOfWkt(string wkt) => CrsEngine.GetNameOfWkt(wkt);
+    public static string GetCrsNameFromWkt(string wkt) => CrsEngine.GetCrsNameFromWkt(wkt);
 
     public static string GetStandardAxisLabel(int code) => CrsEngine.GetStandardAxisLabel(code);
 
-    private static AxisOrder Map(CrsAxisOrder order) => order switch
+    private static AxisOrder ConvertToInteropAxisOrder(CrsAxisOrder order) => order switch
     {
         CrsAxisOrder.EastNorth => AxisOrder.EastNorth,
         CrsAxisOrder.NorthEast => AxisOrder.NorthEast,

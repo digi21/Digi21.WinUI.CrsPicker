@@ -5,16 +5,17 @@ namespace Digi21.WinUI.CrsPicker;
 
 internal static class ErrorText
 {
-    // A WinRT error reaches .NET with the system text of its HRESULT ("Unspecified error" for E_FAIL) before the text
-    // Digi21.CrsKit.Interop gave it. Returns that text alone, or the whole message if it has no such prefix.
-    public static string Of(Exception ex)
+    // A WinRT error reaches .NET with the system description of its HRESULT ("Unspecified error" for E_FAIL) before the
+    // message that Digi21.CrsKit.Interop gave it. Removes that description from ex.Message when a non-empty message follows
+    // the description; otherwise returns ex.Message.
+    public static string GetMessageWithoutSystemPrefix(Exception ex)
     {
         var message = ex.Message ?? string.Empty;
-        var system = new Win32Exception(ex.HResult).Message;
-        if (system.Length > 0 && message.StartsWith(system, StringComparison.Ordinal))
+        var systemErrorMessage = new Win32Exception(ex.HResult).Message;
+        if (systemErrorMessage.Length > 0 && message.StartsWith(systemErrorMessage, StringComparison.Ordinal))
         {
-            var rest = message[system.Length..].TrimStart('\r', '\n', ' ');
-            if (rest.Length > 0) return rest;
+            var messageWithoutSystemPrefix = message[systemErrorMessage.Length..].TrimStart('\r', '\n', ' ');
+            if (messageWithoutSystemPrefix.Length > 0) return messageWithoutSystemPrefix;
         }
         return message;
     }

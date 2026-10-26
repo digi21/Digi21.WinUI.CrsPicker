@@ -1,6 +1,6 @@
 namespace Digi21.CrsKit.Interop
 {
-    // Axis order to bake into the WKT of a horizontal CRS.
+    // Axis order used when generating the WKT of a horizontal CRS.
     enum AxisOrder
     {
         Default,     // as defined by the EPSG catalogue
@@ -15,11 +15,11 @@ namespace Digi21.CrsKit.Interop
         Int32  Code{ get; };
         String Name{ get; };
         String Kind{ get; };        // "projected", "geographic 2D", "vertical", ...
-        Int32  AxisCount{ get; };   // 1, 2 or 3 (for slot/dimensionality validation)
+        Int32  AxisCount{ get; };   // number of axes of the coordinate reference system: 1, 2 or 3
         String AreaOfUse{ get; };
         String DatumName{ get; };
         String DatumOrigin{ get; };
-        String PrimeMeridian{ get; };
-        String Ellipsoid{ get; };
+        String PrimeMeridianName{ get; };
+        String EllipsoidName{ get; };
     }
 }

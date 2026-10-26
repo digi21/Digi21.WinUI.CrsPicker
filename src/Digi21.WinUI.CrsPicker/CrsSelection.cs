@@ -1,21 +1,33 @@
+using System.Text.Json.Serialization;
+
 namespace Digi21.WinUI.CrsPicker;
 
-// The outcome of the CRS picker: a human-readable name plus the WKT that fully
-// describes the selection (single, compound, manual or favorite). The transform
-// pipeline uses the WKT via CrsEngine.CreateTransformationFromWkt.
-//
-// Pick records HOW the selection was made (category and sub-choices) so the picker
-// can be reopened on the same option with the same choices already filled in. It is
-// optional: favorites saved before this existed (and hand-built WKTs) have none.
-public sealed record CrsSelection(string DisplayName, string Wkt, CrsPickState? Pick = null);
+/// <summary>Contains the display name and the Well-Known Text (WKT) definition of a coordinate reference system.
+/// CrsEngine.CreateTransformationFromWkt accepts this WKT.</summary>
+/// <param name="PickerState">Category and choices that the picker restores when it receives this selection in
+/// CrsPickerOptions.InitialSelection. It is null for the favorites that JsonFavoritesStore loads and for selections
+/// constructed without picker state.</param>
+public sealed record CrsSelection(
+    string DisplayName,
+    string Wkt,
+    // The JSON keys keep the names that applications already store in their settings.
+    [property: JsonPropertyName("Pick")] CrsPickState? PickerState = null);
 
-// The picker's "recipe" for a selection: which category was active and the choices
-// within it. Only the fields relevant to the category are set.
+/// <summary>Stores the index of the selected picker category and the values that restore that category. Only the fields
+/// of the selected category are set.</summary>
+/// <param name="CategoryIndex">Index of the category in the category list of the picker.</param>
+/// <param name="Code">List categories: EPSG code of the selected system.</param>
+/// <param name="AxisOrderIndex">List categories: index of the selected item of the axis order list.</param>
+/// <param name="HorizontalCode">Compound category: EPSG code of the horizontal system.</param>
+/// <param name="VerticalCode">Compound category: EPSG code of the vertical system; null when IsVerticalCrsUnknown is true or no
+/// vertical system is selected.</param>
+/// <param name="IsVerticalCrsUnknown">Compound category: state of the "Unknown vertical" check box.</param>
+/// <param name="ManualWkt">Manual category: the WKT that the user pasted or imported.</param>
 public sealed record CrsPickState(
-    int Category,
-    int? Code = null,            // list mode: the chosen CRS code
-    int AxisOrder = 0,           // list mode: the axis-order combo index
-    int? HorizontalCode = null,  // compound mode: horizontal CRS code
-    int? VerticalCode = null,    // compound mode: vertical CRS code (null when unknown/absent)
-    bool UnknownVertical = false,// compound mode: "unknown vertical" checkbox
-    string ManualWkt = "");      // manual mode: the pasted/imported WKT
+    [property: JsonPropertyName("Category")] int CategoryIndex,
+    int? Code = null,
+    [property: JsonPropertyName("AxisOrder")] int AxisOrderIndex = 0,
+    int? HorizontalCode = null,
+    int? VerticalCode = null,
+    [property: JsonPropertyName("UnknownVertical")] bool IsVerticalCrsUnknown = false,
+    string ManualWkt = "");

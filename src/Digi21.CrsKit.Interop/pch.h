@@ -11,8 +11,7 @@
 #include <string>
 #include <vector>
 
-// CrsKit — the native coordinate-transformation core, consumed via the vcpkg
-// port 'crskit'. Its API is STL-heavy and MSVC-specific; it stays entirely
-// inside this component and is never exposed across the WinRT ABI.
+// CrsKit provides native coordinate transformations through the vcpkg port 'crskit' and uses C++ standard library types.
+// This component converts CrsKit data to WinRT types before returning the data to callers.
 #include <CrsKit.h>
 #include <SqliteProvider.h>

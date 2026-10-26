@@ -6,13 +6,13 @@ using WinRT.Interop;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// Imports and exports ESRI-style .prj (WKT) files. The pickers need the HWND of the window that hosts the dialog,
+// Reads and writes the WKT of a coordinate reference system in ESRI .prj files and in .wkt files. The pickers need the HWND of the window that hosts the dialog,
 // which the XamlRoot gives through its AppWindowId.
 internal sealed class PrjFilePicker(XamlRoot root)
 {
     private nint Hwnd => Win32Interop.GetWindowFromWindowId(root.ContentIslandEnvironment.AppWindowId);
 
-    public async Task<string?> ImportPrjAsync()
+    public async Task<string?> ImportWktFromFileAsync()
     {
         var picker = new FileOpenPicker();
         InitializeWithWindow.Initialize(picker, Hwnd);
@@ -26,7 +26,7 @@ internal sealed class PrjFilePicker(XamlRoot root)
         return (await FileIO.ReadTextAsync(file)).Trim();
     }
 
-    public async Task ExportPrjAsync(string wkt, string suggestedName)
+    public async Task ExportWktToFileAsync(string wkt, string suggestedName)
     {
         var picker = new FileSavePicker();
         InitializeWithWindow.Initialize(picker, Hwnd);

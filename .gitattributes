@@ -9,7 +9,7 @@
 *.fsproj merge=union
 *.dbproj merge=union
 
-# Standard to msysgit
+# Show the diffs of document files as plain text with astextplain
 *.doc	 diff=astextplain
 *.DOC	 diff=astextplain
 *.docx diff=astextplain

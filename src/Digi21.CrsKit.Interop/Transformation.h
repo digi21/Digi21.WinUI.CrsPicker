@@ -18,7 +18,7 @@ namespace winrt::Digi21::CrsKit::Interop::implementation
         com_array<double> TransformPoints(array_view<double const> flatPoints);
 
     private:
-        std::shared_ptr<::CrsKit::CoordinateTransformations::ICoordinateTransformation> _ct;
-        std::shared_ptr<::CrsKit::CoordinateTransformations::IMathTransform> _math;
+        std::shared_ptr<::CrsKit::CoordinateTransformations::ICoordinateTransformation> _coordinateTransformation;
+        std::shared_ptr<::CrsKit::CoordinateTransformations::IMathTransform> _mathTransform;
     };
 }

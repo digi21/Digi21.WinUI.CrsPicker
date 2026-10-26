@@ -10,7 +10,7 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace Digi21.WinUI.CrsPicker;
 
-internal sealed partial class EpsgPickerViewModel : ObservableObject
+internal sealed partial class CrsPickerViewModel : ObservableObject
 {
     // LabelKey is a Resources.resw key (localized when building Categories).
     private sealed record Category(string LabelKey, string Mode, string? Kind);
@@ -26,36 +26,36 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         new("CatFavorites",    "favorites", null),
     };
 
-    private readonly JsonFavoritesStore _favorites;
-    private readonly PrjFilePicker _files;
+    private readonly JsonFavoritesStore _favoritesStore;
+    private readonly PrjFilePicker _prjFilePicker;
 
     private string _mode = "list";
     private string? _kind;
     private List<CrsRow>? _listRows;     // every row of the current list kind (the full, unfiltered set)
-    private List<CrsRow>? _mergedHorizontal;   // the horizontal universe (projected + geographic), cached
+    private List<CrsRow>? _horizontalRows;     // cached rows of the projected, geographic 2D and geographic 3D systems
     private List<CrsRow>? _verticalRows;       // every vertical system, for the vertical browse list
     private string _candidateName = string.Empty;
     private string _candidateWkt = string.Empty;
 
-    public EpsgPickerViewModel(JsonFavoritesStore favorites, PrjFilePicker files)
+    public CrsPickerViewModel(JsonFavoritesStore favorites, PrjFilePicker files)
     {
-        _favorites = favorites;
-        _files = files;
+        _favoritesStore = favorites;
+        _prjFilePicker = files;
 
         Categories = CategoryDefs.Select(c => Texts.Get(c.LabelKey)).ToList();
 
-        ListText = string.Empty;
+        ListSearchText = string.Empty;
         ListItems = Array.Empty<CrsRow>();
         HorizontalItems = Array.Empty<CrsRow>();
         VerticalItems = Array.Empty<CrsRow>();
         ManualWkt = string.Empty;
         WktPreview = string.Empty;
-        HorizontalText = string.Empty;
-        VerticalText = string.Empty;
+        HorizontalSearchText = string.Empty;
+        VerticalSearchText = string.Empty;
         StandardAxisLabel = Texts.Get("AxisStandard");
         DetailName = Texts.Get("DetailNoSelection");
-        DetailMeta = string.Empty;
-        DetailDatum = string.Empty;
+        DetailCodeKindAndAreaText = string.Empty;
+        DetailDatumMeridianAndEllipsoidText = string.Empty;
         DetailErrorText = string.Empty;
 
         ApplyCategory(0);
@@ -76,13 +76,13 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     [ObservableProperty] public partial bool IsCompoundMode { get; set; }
     [ObservableProperty] public partial bool IsManualMode { get; set; }
     [ObservableProperty] public partial bool IsFavoritesMode { get; set; }
-    [ObservableProperty] public partial string ListText { get; set; }
-    // The full set of rows shown in the list, filtered live by ListText, and the row selected in it.
+    [ObservableProperty] public partial string ListSearchText { get; set; }
+    // The full set of rows shown in the list, filtered live by ListSearchText, and the row selected in it.
     [ObservableProperty] public partial IReadOnlyList<CrsRow> ListItems { get; set; }
     [ObservableProperty] public partial CrsRow? SelectedListItem { get; set; }
     [ObservableProperty] public partial string DetailName { get; set; }
-    [ObservableProperty] public partial string DetailMeta { get; set; }
-    [ObservableProperty] public partial string DetailDatum { get; set; }
+    [ObservableProperty] public partial string DetailCodeKindAndAreaText { get; set; }
+    [ObservableProperty] public partial string DetailDatumMeridianAndEllipsoidText { get; set; }
     // Set when the selected system cannot be created; the detail pane shows DetailErrorText in a red frame.
     [ObservableProperty] public partial bool HasDetailError { get; set; }
     [ObservableProperty] public partial string DetailErrorText { get; set; }
@@ -90,17 +90,17 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     [ObservableProperty] public partial bool AxisOrderEnabled { get; set; }
     [ObservableProperty] public partial int SelectedAxisOrderIndex { get; set; }
     [ObservableProperty] public partial string ManualWkt { get; set; }
-    [ObservableProperty] public partial bool UnknownVertical { get; set; }
+    [ObservableProperty] public partial bool IsVerticalCrsUnknown { get; set; }
     [ObservableProperty] public partial bool CompoundVerticalEnabled { get; set; }
     [ObservableProperty] public partial CrsSelection? SelectedFavorite { get; set; }
     [ObservableProperty] public partial string WktPreview { get; set; }
     [ObservableProperty] public partial bool CanSelect { get; set; }
-    [ObservableProperty] public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial bool IsLoadingCoordinateSystemRows { get; set; }
     // Compound mode: each half is a live-filtered browse list (text filters, selection picks a row).
-    [ObservableProperty] public partial string HorizontalText { get; set; }
+    [ObservableProperty] public partial string HorizontalSearchText { get; set; }
     [ObservableProperty] public partial IReadOnlyList<CrsRow> HorizontalItems { get; set; }
     [ObservableProperty] public partial CrsRow? SelectedHorizontal { get; set; }
-    [ObservableProperty] public partial string VerticalText { get; set; }
+    [ObservableProperty] public partial string VerticalSearchText { get; set; }
     [ObservableProperty] public partial IReadOnlyList<CrsRow> VerticalItems { get; set; }
     [ObservableProperty] public partial CrsRow? SelectedVertical { get; set; }
 
@@ -108,10 +108,10 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
 
     partial void OnSelectedCategoryIndexChanged(int value) => ApplyCategory(value);
 
-    private void ApplyCategory(int index)
+    private void ApplyCategory(int categoryIndex)
     {
-        if (index < 0 || index >= CategoryDefs.Length) return;
-        var cat = CategoryDefs[index];
+        if (categoryIndex < 0 || categoryIndex >= CategoryDefs.Length) return;
+        var cat = CategoryDefs[categoryIndex];
         _mode = cat.Mode;
         _kind = cat.Kind;
 
@@ -137,14 +137,14 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
 
     private IReadOnlyList<CrsRow> GetRows(string kind)
     {
-        IsBusy = true;
+        IsLoadingCoordinateSystemRows = true;
         try { return CrsCatalog.Enumerate(kind); }
-        finally { IsBusy = false; }
+        finally { IsLoadingCoordinateSystemRows = false; }
     }
 
     // Collapse to lowercase alphanumerics so "WGS84" and "WGS 84" compare equal
     // and punctuation ("/", "-", "·") is ignored.
-    private static string Normalize(string s)
+    private static string NormalizeSearchText(string s)
     {
         var sb = new StringBuilder(s.Length);
         foreach (var ch in s)
@@ -157,13 +157,13 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     private static IEnumerable<CrsRow> Filter(IEnumerable<CrsRow> rows, string text)
     {
         var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                         .Select(Normalize)
+                         .Select(NormalizeSearchText)
                          .Where(t => t.Length > 0)
                          .ToArray();
         if (tokens.Length == 0) return rows;
         return rows.Where(r =>
         {
-            var name = Normalize(r.Name);
+            var name = NormalizeSearchText(r.Name);
             var code = r.Code.ToString();
             return tokens.All(t => name.Contains(t) || code.Contains(t));
         });
@@ -174,20 +174,20 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     {
         AxisOrderEnabled = true;
         SelectedListItem = null;
-        ListText = string.Empty;
+        ListSearchText = string.Empty;
         _listRows = _kind is null ? null : GetRows(_kind).ToList();
         RefilterList();
     }
 
-    // Narrow the visible rows to those matching ListText; empty text shows the entire kind.
+    // Narrow the visible rows to those matching ListSearchText; empty text shows the entire kind.
     private void RefilterList() =>
-        ListItems = _listRows is null ? Array.Empty<CrsRow>() : Filter(_listRows, ListText).ToList();
+        ListItems = _listRows is null ? Array.Empty<CrsRow>() : Filter(_listRows, ListSearchText).ToList();
 
-    partial void OnListTextChanged(string value) => RefilterList();
+    partial void OnListSearchTextChanged(string value) => RefilterList();
 
-    partial void OnSelectedListItemChanged(CrsRow? value) => ChooseListItem(value);
+    partial void OnSelectedListItemChanged(CrsRow? value) => UpdateCandidateFromListItem(value);
 
-    private void ChooseListItem(CrsRow? row)
+    private void UpdateCandidateFromListItem(CrsRow? row)
     {
         if (row is null) { ResetStandardAxisLabel(); ClearCandidate(); ShowNameOnly(string.Empty); return; }
         var isHorizontal = row.Kind.Contains("geographic") || row.Kind.Contains("projected");
@@ -202,8 +202,8 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         if (_mode == "list" && SelectedListItem is not null) LoadListCandidate(SelectedListItem.Code);
     }
 
-    // Show the catalogue's standard orientation in parentheses on the "Estándar" option,
-    // so the user knows what that choice resolves to for the selected CRS.
+    // ResetStandardAxisLabel shows the translated "Standard" label alone; UpdateStandardAxisLabel adds in parentheses
+    // the axis names of the selected system, in the order that "Standard" produces.
     private void ResetStandardAxisLabel() => StandardAxisLabel = Texts.Get("AxisStandard");
 
     private void UpdateStandardAxisLabel(int? code)
@@ -225,13 +225,13 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         {
             var d = CrsCatalog.GetDetails(code);
             ShowDetails(d);
-            var wkt = CrsCatalog.GetWktWithAxisOrder(code, CurrentAxisOrder());
+            var wkt = CrsCatalog.GetWktWithAxisOrder(code, GetSelectedAxisOrder());
             SetCandidate(d.Name, wkt);
         }
-        catch (Exception ex) { ShowError(ErrorText.Of(ex), SelectedListItem?.Name); ClearCandidate(); }
+        catch (Exception ex) { ShowError(ErrorText.GetMessageWithoutSystemPrefix(ex), SelectedListItem?.Name); ClearCandidate(); }
     }
 
-    private CrsAxisOrder CurrentAxisOrder()
+    private CrsAxisOrder GetSelectedAxisOrder()
     {
         if (!AxisOrderEnabled) return CrsAxisOrder.Default;
         return SelectedAxisOrderIndex switch
@@ -249,33 +249,33 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         AxisOrderEnabled = false;
         SelectedHorizontal = null;
         SelectedVertical = null;
-        HorizontalText = string.Empty;
-        VerticalText = string.Empty;
-        UnknownVertical = false;
+        HorizontalSearchText = string.Empty;
+        VerticalSearchText = string.Empty;
+        IsVerticalCrsUnknown = false;
         CompoundVerticalEnabled = true;
         _verticalRows = GetRows("vertical").ToList();
         RefilterHorizontal();
         RefilterVertical();
     }
 
-    private List<CrsRow> MergedHorizontal() =>
-        _mergedHorizontal ??= GetRows("projected")
+    private List<CrsRow> GetHorizontalRows() =>
+        _horizontalRows ??= GetRows("projected")
             .Concat(GetRows("geographic 2D"))
             .Concat(GetRows("geographic 3D"))
             .OrderBy(r => r.Code).ToList();
 
     private void RefilterHorizontal() =>
-        HorizontalItems = Filter(MergedHorizontal(), HorizontalText).ToList();
+        HorizontalItems = Filter(GetHorizontalRows(), HorizontalSearchText).ToList();
 
     private void RefilterVertical() =>
-        VerticalItems = _verticalRows is null ? Array.Empty<CrsRow>() : Filter(_verticalRows, VerticalText).ToList();
+        VerticalItems = _verticalRows is null ? Array.Empty<CrsRow>() : Filter(_verticalRows, VerticalSearchText).ToList();
 
-    partial void OnHorizontalTextChanged(string value) => RefilterHorizontal();
-    partial void OnVerticalTextChanged(string value) => RefilterVertical();
+    partial void OnHorizontalSearchTextChanged(string value) => RefilterHorizontal();
+    partial void OnVerticalSearchTextChanged(string value) => RefilterVertical();
     partial void OnSelectedHorizontalChanged(CrsRow? value) => RecomputeCompound();
     partial void OnSelectedVerticalChanged(CrsRow? value) => RecomputeCompound();
 
-    partial void OnUnknownVerticalChanged(bool value)
+    partial void OnIsVerticalCrsUnknownChanged(bool value)
     {
         CompoundVerticalEnabled = !value;
         RecomputeCompound();
@@ -289,7 +289,7 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
             try { ShowDetails(CrsCatalog.GetDetails(SelectedHorizontal.Code)); }
             catch { ShowNameOnly(SelectedHorizontal.Name); }   // keep going, but clear the pane of the previous system
 
-            if (UnknownVertical)
+            if (IsVerticalCrsUnknown)
             {
                 var wkt = CrsCatalog.GetWktWithAxisOrder(SelectedHorizontal.Code, CrsAxisOrder.Default);
                 SetCandidate(SelectedHorizontal.Name, wkt);
@@ -304,7 +304,7 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
                 ClearCandidate();
             }
         }
-        catch (Exception ex) { ShowError(ErrorText.Of(ex), SelectedHorizontal?.Name); ClearCandidate(); }
+        catch (Exception ex) { ShowError(ErrorText.GetMessageWithoutSystemPrefix(ex), SelectedHorizontal?.Name); ClearCandidate(); }
     }
 
     // ---- manual mode ---------------------------------------------------------
@@ -316,17 +316,17 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         if (wkt.Length == 0) { ClearCandidate(); ShowNameOnly(string.Empty); return; }
         try
         {
-            var name = CrsCatalog.GetNameOfWkt(wkt);
+            var name = CrsCatalog.GetCrsNameFromWkt(wkt);
             ShowNameOnly(name);
             SetCandidate(name, wkt);
         }
-        catch (Exception ex) { ShowError(ErrorText.Of(ex)); ClearCandidate(); }
+        catch (Exception ex) { ShowError(ErrorText.GetMessageWithoutSystemPrefix(ex)); ClearCandidate(); }
     }
 
     [RelayCommand]
-    private async Task ImportPrjAsync()
+    private async Task ImportWktFromFileAsync()
     {
-        var wkt = await _files.ImportPrjAsync();
+        var wkt = await _prjFilePicker.ImportWktFromFileAsync();
         if (wkt is null) return;
         ManualWkt = wkt;
         ValidateManual();
@@ -337,7 +337,7 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     private void LoadFavorites()
     {
         Favorites.Clear();
-        foreach (var f in _favorites.Load()) Favorites.Add(f);
+        foreach (var f in _favoritesStore.Load()) Favorites.Add(f);
     }
 
     partial void OnSelectedFavoriteChanged(CrsSelection? value)
@@ -351,7 +351,7 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     private void RemoveFavorite()
     {
         if (SelectedFavorite is null) return;
-        _favorites.Remove(SelectedFavorite.DisplayName);
+        _favoritesStore.Remove(SelectedFavorite.DisplayName);
         LoadFavorites();
         ClearCandidate();
         ShowNameOnly(string.Empty);
@@ -369,24 +369,25 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ExportPrjAsync()
+    private async Task ExportWktToFileAsync()
     {
         if (_candidateWkt.Length == 0) return;
-        var safe = new string((_candidateName.Length == 0 ? "crs" : _candidateName)
+        var suggestedFileName = new string((_candidateName.Length == 0 ? "crs" : _candidateName)
             .Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray());
-        await _files.ExportPrjAsync(_candidateWkt, safe);
+        await _prjFilePicker.ExportWktToFileAsync(_candidateWkt, suggestedFileName);
     }
 
     [RelayCommand]
-    private void Memorize()
+    private void SaveFavorite()
     {
         if (_candidateWkt.Length == 0) return;
-        _favorites.Add(new CrsSelection(_candidateName, _candidateWkt));
+        _favoritesStore.Add(new CrsSelection(_candidateName, _candidateWkt));
     }
 
     // ---- confirmation / shared state ----------------------------------------
 
-    // Called when the primary button is clicked; returns false to keep the dialog open.
+    // Sets Result and returns true when the candidate WKT is not empty; otherwise sets Result to null and returns false,
+    // so the dialog stays open.
     public bool Confirm()
     {
         if (_candidateWkt.Length == 0) { Result = null; return false; }
@@ -394,28 +395,28 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         // Record how this selection was made so the picker can be reopened on the same option.
         var pick = _mode switch
         {
-            "list" => new CrsPickState(SelectedCategoryIndex, Code: SelectedListItem?.Code, AxisOrder: SelectedAxisOrderIndex),
+            "list" => new CrsPickState(SelectedCategoryIndex, Code: SelectedListItem?.Code, AxisOrderIndex: SelectedAxisOrderIndex),
             "compound" => new CrsPickState(SelectedCategoryIndex,
                               HorizontalCode: SelectedHorizontal?.Code,
-                              VerticalCode: UnknownVertical ? null : SelectedVertical?.Code,
-                              UnknownVertical: UnknownVertical),
+                              VerticalCode: IsVerticalCrsUnknown ? null : SelectedVertical?.Code,
+                              IsVerticalCrsUnknown: IsVerticalCrsUnknown),
             "manual" => new CrsPickState(SelectedCategoryIndex, ManualWkt: _candidateWkt),
-            _ => SelectedFavorite?.Pick,   // favorites: keep the favorite's own recipe
+            _ => SelectedFavorite?.PickerState,   // favorites: keep the picker state of the selected favorite
         };
 
         Result = new CrsSelection(_candidateName, _candidateWkt, pick);
         return true;
     }
 
-    // Reopen the picker on a previous selection's category with its choices filled in.
+    // Restores the category and the choices stored in the PickerState of the supplied selection.
     public void Restore(CrsSelection? current)
     {
-        if (current?.Pick is not { } pick) return;
-        if (pick.Category < 0 || pick.Category >= CategoryDefs.Length) return;
+        if (current?.PickerState is not { } pick) return;
+        if (pick.CategoryIndex < 0 || pick.CategoryIndex >= CategoryDefs.Length) return;
 
-        SelectedCategoryIndex = pick.Category;   // switches mode (loads the list / prepares compound)
+        SelectedCategoryIndex = pick.CategoryIndex;   // switches mode (loads the list / prepares compound)
 
-        switch (CategoryDefs[pick.Category].Mode)
+        switch (CategoryDefs[pick.CategoryIndex].Mode)
         {
             case "list":
                 if (pick.Code is int code)
@@ -424,16 +425,16 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
                     if (row is not null)
                     {
                         SelectedListItem = row;                   // selects it in the full list (loads candidate + details)
-                        SelectedAxisOrderIndex = pick.AxisOrder;  // reapplies the chosen axis order
+                        SelectedAxisOrderIndex = pick.AxisOrderIndex;  // reapplies the chosen axis order
                     }
                 }
                 break;
 
             case "compound":
-                UnknownVertical = pick.UnknownVertical;
+                IsVerticalCrsUnknown = pick.IsVerticalCrsUnknown;
                 SelectedHorizontal = pick.HorizontalCode is int h
-                    ? MergedHorizontal().FirstOrDefault(r => r.Code == h) : null;
-                if (!pick.UnknownVertical && pick.VerticalCode is int v)
+                    ? GetHorizontalRows().FirstOrDefault(r => r.Code == h) : null;
+                if (!pick.IsVerticalCrsUnknown && pick.VerticalCode is int v)
                     SelectedVertical = _verticalRows?.FirstOrDefault(r => r.Code == v);
                 RecomputeCompound();
                 break;
@@ -461,7 +462,7 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         CanSelect = false;
     }
 
-    private void ShowDetails(CrsDetail d)
+    private void ShowDetails(CrsDetails d)
     {
         DetailName = string.IsNullOrEmpty(d.Name) ? Texts.Get("DetailNoName") : d.Name;
 
@@ -469,27 +470,27 @@ internal sealed partial class EpsgPickerViewModel : ObservableObject
         if (d.Code != 0) meta.Add($"EPSG:{d.Code}");
         if (!string.IsNullOrEmpty(d.Kind)) meta.Add(d.Kind);
         if (!string.IsNullOrEmpty(d.AreaOfUse)) meta.Add(d.AreaOfUse);
-        DetailMeta = string.Join("  ·  ", meta);
+        DetailCodeKindAndAreaText = string.Join("  ·  ", meta);
 
-        var datum = new[] { d.DatumName, d.PrimeMeridian, d.Ellipsoid }
+        var datum = new[] { d.DatumName, d.PrimeMeridianName, d.EllipsoidName }
             .Where(s => !string.IsNullOrEmpty(s));
-        DetailDatum = string.Join("  ·  ", datum);
+        DetailDatumMeridianAndEllipsoidText = string.Join("  ·  ", datum);
         HasDetailError = false;
     }
 
     private void ShowNameOnly(string name)
     {
         DetailName = name.Length > 0 ? name : Texts.Get("DetailNoSelection");
-        DetailMeta = string.Empty;
-        DetailDatum = string.Empty;
+        DetailCodeKindAndAreaText = string.Empty;
+        DetailDatumMeridianAndEllipsoidText = string.Empty;
         HasDetailError = false;
     }
 
     private void ShowError(string message, string? name = null)
     {
         DetailName = string.IsNullOrEmpty(name) ? Texts.Get("DetailError") : name;
-        DetailMeta = string.Empty;
-        DetailDatum = string.Empty;
+        DetailCodeKindAndAreaText = string.Empty;
+        DetailDatumMeridianAndEllipsoidText = string.Empty;
         DetailErrorText = message;
         HasDetailError = true;
     }
