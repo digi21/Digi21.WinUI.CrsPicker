@@ -37,10 +37,12 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
     private string _candidateName = string.Empty;
     private string _candidateWkt = string.Empty;
 
-    public CrsPickerViewModel(JsonFavoritesStore favorites, PrjFilePicker files)
+    public CrsPickerViewModel(JsonFavoritesStore favorites, PrjFilePicker files, bool offersUnknownCrs, string? subtitle)
     {
         _favoritesStore = favorites;
         _prjFilePicker = files;
+        OffersUnknownCrs = offersUnknownCrs;
+        Subtitle = subtitle ?? string.Empty;
 
         Categories = CategoryDefs.Select(c => Texts.Get(c.LabelKey)).ToList();
 
@@ -68,6 +70,30 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
 
     // The chosen CRS once the user confirms, or null.
     public CrsSelection? Result { get; private set; }
+
+    // Text shown under the title; HasSubtitle is false when Subtitle is empty.
+    public string Subtitle { get; }
+    public bool HasSubtitle => Subtitle.Length > 0;
+
+    // Shows the check box that selects the unknown local system.
+    public bool OffersUnknownCrs { get; }
+
+    // While IsCrsUnknown is true, the candidate is the unknown local system and the categories and their lists are disabled.
+    [ObservableProperty] public partial bool IsCrsUnknown { get; set; }
+    public bool IsCategorySelectionEnabled => !IsCrsUnknown;
+
+    partial void OnIsCrsUnknownChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsCategorySelectionEnabled));
+        if (!value) { ApplyCategory(SelectedCategoryIndex); return; }
+
+        AxisOrderEnabled = false;
+        ResetStandardAxisLabel();
+        var unknownWkt = CrsCatalog.GetUnknownLocalWkt();
+        var unknownName = CrsCatalog.GetCrsNameFromWkt(unknownWkt);
+        ShowNameOnly(unknownName);
+        SetCandidate(unknownName, unknownWkt);
+    }
 
     // ---- bound state ---------------------------------------------------------
 
@@ -211,7 +237,7 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
         if (code is null) { ResetStandardAxisLabel(); return; }
         try
         {
-            var label = CrsCatalog.GetStandardAxisLabel(code.Value);
+            var label = CrsCatalog.GetCatalogueAxisNamesLabel(code.Value);
             StandardAxisLabel = string.IsNullOrEmpty(label)
                 ? Texts.Get("AxisStandard")
                 : $"{Texts.Get("AxisStandard")} ({label})";
@@ -231,16 +257,16 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
         catch (Exception ex) { ShowError(ErrorText.GetMessageWithoutSystemPrefix(ex), SelectedListItem?.Name); ClearCandidate(); }
     }
 
-    private CrsAxisOrder GetSelectedAxisOrder()
+    private CrsAxisOrder GetSelectedAxisOrder() =>
+        AxisOrderEnabled ? GetAxisOrderOfComboItem(SelectedAxisOrderIndex) : CrsAxisOrder.Default;
+
+    // Items of the axis order list: 0 Standard, 1 East-North, 2 North-East.
+    private static CrsAxisOrder GetAxisOrderOfComboItem(int axisOrderIndex) => axisOrderIndex switch
     {
-        if (!AxisOrderEnabled) return CrsAxisOrder.Default;
-        return SelectedAxisOrderIndex switch
-        {
-            1 => CrsAxisOrder.EastNorth,
-            2 => CrsAxisOrder.NorthEast,
-            _ => CrsAxisOrder.Default,
-        };
-    }
+        1 => CrsAxisOrder.EastNorth,
+        2 => CrsAxisOrder.NorthEast,
+        _ => CrsAxisOrder.Default,
+    };
 
     // ---- compound mode -------------------------------------------------------
 
@@ -393,6 +419,9 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
     {
         if (_candidateWkt.Length == 0) { Result = null; return false; }
 
+        // The unknown local system has no category to restore.
+        if (IsCrsUnknown) { Result = new CrsSelection(_candidateName, _candidateWkt); return true; }
+
         // Record how this selection was made so the picker can be reopened on the same option.
         var pick = _mode switch
         {
@@ -447,6 +476,66 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
         }
     }
 
+    // Restores the picker on the system that wkt defines: the unknown local system when OffersUnknownCrs is true and the
+    // horizontal component defined by wkt is local; the row of a list category, or the horizontal and vertical rows of the
+    // compound category, when wkt is the catalogue WKT of those EPSG codes; and the manual category with wkt otherwise.
+    // When TrySelectListRow or TrySelectCompoundRows succeeds, confirming without changes returns the trimmed wkt, with its
+    // axis order and parameters.
+    public void RestoreFromWkt(string wkt)
+    {
+        wkt = wkt.Trim();
+        try
+        {
+            if (OffersUnknownCrs && CrsCatalog.IsHorizontalComponentLocal(wkt)) { IsCrsUnknown = true; return; }
+            if (TrySelectListRow(wkt) || TrySelectCompoundRows(wkt)) return;
+        }
+        catch { /* a WKT that crskit cannot parse opens in the manual category, which shows the error */ }
+
+        SelectedCategoryIndex = Array.FindIndex(CategoryDefs, c => c.Mode == "manual");
+        ManualWkt = wkt;
+        ValidateManual();
+    }
+
+    private bool TrySelectListRow(string wkt)
+    {
+        var code = CrsCatalog.GetEpsgCode(wkt);
+        if (code == 0) return false;
+
+        // Index of the axis order item whose catalogue WKT is wkt; GetWktWithAxisOrder returns the same WKT for the three
+        // items of a system with fewer than two axes.
+        var axisOrderIndex = Array.FindIndex([0, 1, 2],
+            axisOrderItemIndex => CrsCatalog.GetWktWithAxisOrder(code, GetAxisOrderOfComboItem(axisOrderItemIndex)) == wkt);
+        if (axisOrderIndex < 0) return false;
+
+        var kind = CrsCatalog.GetDetails(code).Kind;
+        var categoryIndex = Array.FindIndex(CategoryDefs, c => c.Mode == "list" && c.Kind == kind);
+        if (categoryIndex < 0) return false;
+
+        SelectedCategoryIndex = categoryIndex;   // loads _listRows of that kind
+        if (_listRows?.FirstOrDefault(r => r.Code == code) is not { } row) return false;
+        SelectedListItem = row;
+        SelectedAxisOrderIndex = axisOrderIndex;
+        return true;
+    }
+
+    private bool TrySelectCompoundRows(string wkt)
+    {
+        var verticalWkt = CrsCatalog.GetVerticalWkt(wkt);
+        if (verticalWkt.Length == 0) return false;
+        var horizontalCode = CrsCatalog.GetEpsgCode(CrsCatalog.GetHorizontalWkt(wkt));
+        var verticalCode = CrsCatalog.GetEpsgCode(verticalWkt);
+        if (horizontalCode == 0 || verticalCode == 0) return false;
+        if (CrsCatalog.GetCompoundWkt(horizontalCode, verticalCode) != wkt) return false;
+
+        SelectedCategoryIndex = Array.FindIndex(CategoryDefs, c => c.Mode == "compound");   // loads _verticalRows
+        var horizontalRow = GetHorizontalRows().FirstOrDefault(r => r.Code == horizontalCode);
+        var verticalRow = _verticalRows?.FirstOrDefault(r => r.Code == verticalCode);
+        if (horizontalRow is null || verticalRow is null) return false;
+
+        SelectedHorizontal = horizontalRow;
+        SelectedVertical = verticalRow;
+        return true;
+    }
     private void SetCandidate(string name, string wkt)
     {
         _candidateName = name ?? string.Empty;

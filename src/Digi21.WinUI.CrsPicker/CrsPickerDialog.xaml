@@ -21,7 +21,13 @@
     <!-- ContentDialog's own ScrollViewer has the vertical bar disabled: this one scrolls the whole picker when the window
          is shorter than its content (a long area of use, the WKT expanded). -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <Grid Width="920" Margin="0,0,16,0" ColumnSpacing="12">
+    <StackPanel Width="920" Margin="0,0,16,0" Spacing="8">
+        <!-- Text that the application passes in CrsPickerOptions.Subtitle. -->
+        <TextBlock Text="{x:Bind VM.Subtitle}" TextWrapping="Wrap" Visibility="{x:Bind VM.HasSubtitle}" />
+        <CheckBox x:Uid="UnknownCrsCheck" Content="Sistema de referencia de coordenadas desconocido"
+                  Visibility="{x:Bind VM.OffersUnknownCrs}" IsChecked="{x:Bind VM.IsCrsUnknown, Mode=TwoWay}" />
+
+    <Grid ColumnSpacing="12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="200" />
             <ColumnDefinition Width="*" />
@@ -29,6 +35,7 @@
 
         <!-- Categories -->
         <ListView x:Name="CategoryList" Grid.Column="0"
+                  IsEnabled="{x:Bind VM.IsCategorySelectionEnabled, Mode=OneWay}"
                   ItemsSource="{x:Bind VM.Categories}"
                   SelectedIndex="{x:Bind VM.SelectedCategoryIndex, Mode=TwoWay}"
                   BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
@@ -42,8 +49,10 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Mode panels (only one visible at a time) -->
-            <Grid Grid.Row="0">
+            <!-- Mode panels (only one visible at a time), disabled while the unknown system is checked -->
+            <ContentControl Grid.Row="0" IsEnabled="{x:Bind VM.IsCategorySelectionEnabled, Mode=OneWay}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <Grid>
 
                 <!-- List mode (geographic 2D/3D, projected, vertical): browse the whole list,
                      filter it live by typing. The list shows every system of the kind up front. -->
@@ -168,6 +177,7 @@
                 <ProgressRing IsActive="{x:Bind VM.IsLoadingCoordinateSystemRows, Mode=OneWay}" Width="40" Height="40"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
+            </ContentControl>
 
             <!-- Detail pane -->
             <Border Grid.Row="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
@@ -222,5 +232,6 @@
             </StackPanel>
         </Grid>
     </Grid>
+    </StackPanel>
     </ScrollViewer>
 </ContentDialog>

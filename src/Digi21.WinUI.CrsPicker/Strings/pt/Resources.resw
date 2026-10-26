@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="PickerDialog.Title" xml:space="preserve"><value>Selecionar sistema de referência de coordenadas</value></data>
+  <data name="PickerDialog.PrimaryButtonText" xml:space="preserve"><value>Selecionar</value></data>
+  <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Pesquisar por código EPSG ou nome…</value></data>
+  <data name="HorizontalLabel.Text" xml:space="preserve"><value>Sistema de coordenadas horizontal</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Pesquisar um sistema de coordenadas horizontal (projetado ou geográfico)…</value></data>
+  <data name="VerticalLabel.Text" xml:space="preserve"><value>Sistema de coordenadas vertical</value></data>
+  <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Vertical desconhecido</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Pesquisar um sistema de coordenadas vertical…</value></data>
+  <data name="ImportPrjButton.Content" xml:space="preserve"><value>Importar .prj…</value></data>
+  <data name="ValidateButton.Content" xml:space="preserve"><value>Validar</value></data>
+  <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Cole aqui o WKT do sistema de coordenadas…</value></data>
+  <data name="RemoveFavButton.Content" xml:space="preserve"><value>Remover</value></data>
+  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Ordem dos eixos</value></data>
+  <data name="AxisEastNorthItem.Content" xml:space="preserve"><value>Este-Norte</value></data>
+  <data name="AxisNorthEastItem.Content" xml:space="preserve"><value>Norte-Este</value></data>
+  <data name="CopyWktButton.Content" xml:space="preserve"><value>Copiar WKT</value></data>
+  <data name="ExportPrjButton.Content" xml:space="preserve"><value>Exportar .prj…</value></data>
+  <data name="SaveFavoriteButton.Content" xml:space="preserve"><value>Guardar nos favoritos</value></data>
+  <data name="AxisStandard" xml:space="preserve"><value>Padrão</value></data>
+  <data name="CatGeographic2D" xml:space="preserve"><value>Geográfico 2D</value></data>
+  <data name="CatGeographic3D" xml:space="preserve"><value>Geográfico 3D</value></data>
+  <data name="CatProjected" xml:space="preserve"><value>Projetado</value></data>
+  <data name="CatVertical" xml:space="preserve"><value>Vertical</value></data>
+  <data name="CatCompound" xml:space="preserve"><value>Composto</value></data>
+  <data name="CatManual" xml:space="preserve"><value>Manual (WKT)</value></data>
+  <data name="CatFavorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="DetailNoSelection" xml:space="preserve"><value>(sem seleção)</value></data>
+  <data name="DetailNoName" xml:space="preserve"><value>(sem nome)</value></data>
+  <data name="DetailError" xml:space="preserve"><value>Erro</value></data>
+  <data name="FileTypePrj" xml:space="preserve"><value>Projeção ESRI</value></data>
+  <data name="UnknownCrsCheck.Content" xml:space="preserve">
+    <value>Sistema de referência de coordenadas desconhecido</value>
+  </data>
+</root>

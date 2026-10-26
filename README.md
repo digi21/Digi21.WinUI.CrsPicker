@@ -46,7 +46,19 @@ if (selection is not null)
 choices of the selection. When `PickerState` is not null, passing the selection in `CrsPickerOptions.InitialSelection`
 restores the saved category and choices.
 
-The dialog texts are in Catalan, English, Basque, French, Galician, German, Italian and Spanish.
+The other options of `CrsPickerOptions`:
+
+- `Title` and `Subtitle`: texts of the dialog, already translated.
+- `InitialWkt`: the WKT definition of the system that the dialog selects when `InitialSelection` has no picker state, for
+  example the system that a LAS file declares. The dialog selects the unknown-system check box when `OffersUnknownCrs` is
+  true and the horizontal component of the WKT is local; confirmation then returns `CrsEngine.GetUnknownLocalWkt()`.
+  Otherwise the dialog selects the catalogue row, or the rows of the compound category, whose catalogue WKT equals
+  `InitialWkt` without its leading and trailing white space, and opens the manual category with that trimmed WKT when no
+  catalogue WKT equals it. In these two cases, confirming without changes returns the trimmed `InitialWkt`.
+- `OffersUnknownCrs`: shows a check box that selects the unknown coordinate reference system, whose WKT definition is
+  `CrsEngine.GetUnknownLocalWkt()`.
+
+The dialog texts are in Catalan, English, Basque, French, Galician, German, Italian, Portuguese and Spanish.
 
 ## License
 

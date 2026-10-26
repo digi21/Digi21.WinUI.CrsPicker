@@ -81,4 +81,7 @@
   <data name="DetailNoName" xml:space="preserve"><value>(izenik gabe)</value></data>
   <data name="DetailError" xml:space="preserve"><value>Errorea</value></data>
   <data name="FileTypePrj" xml:space="preserve"><value>ESRI proiekzioa</value></data>
+  <data name="UnknownCrsCheck.Content" xml:space="preserve">
+    <value>Koordenatu-erreferentziako sistema ezezaguna</value>
+  </data>
 </root>

@@ -55,7 +55,19 @@ internal static class CrsCatalog
 
     public static string GetCrsNameFromWkt(string wkt) => CrsEngine.GetCrsNameFromWkt(wkt);
 
-    public static string GetStandardAxisLabel(int code) => CrsEngine.GetStandardAxisLabel(code);
+    public static string GetCatalogueAxisNamesLabel(int code) => CrsEngine.GetCatalogueAxisNamesLabel(code);
+
+    public static string DescribeAxes(string wkt) => CrsEngine.DescribeAxes(wkt);
+
+    public static string GetHorizontalWkt(string wkt) => CrsEngine.GetHorizontalWkt(wkt);
+
+    public static string GetVerticalWkt(string wkt) => CrsEngine.GetVerticalWkt(wkt);
+
+    public static bool IsHorizontalComponentLocal(string wkt) => CrsEngine.IsHorizontalComponentLocal(wkt);
+
+    public static string GetUnknownLocalWkt() => CrsEngine.GetUnknownLocalWkt();
+
+    public static int GetEpsgCode(string wkt) => CrsEngine.GetEpsgCode(wkt);
 
     private static AxisOrder ConvertToInteropAxisOrder(CrsAxisOrder order) => order switch
     {

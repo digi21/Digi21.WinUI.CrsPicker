@@ -81,4 +81,7 @@
   <data name="DetailNoName" xml:space="preserve"><value>(sans nom)</value></data>
   <data name="DetailError" xml:space="preserve"><value>Erreur</value></data>
   <data name="FileTypePrj" xml:space="preserve"><value>Projection ESRI</value></data>
+  <data name="UnknownCrsCheck.Content" xml:space="preserve">
+    <value>Système de référence de coordonnées inconnu</value>
+  </data>
 </root>
