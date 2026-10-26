@@ -14,12 +14,9 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Digi21.CrsKit.Interop" Version="1.0.0-preview.1" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260416003" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1721" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Digi21.CrsKit.Interop.Projection\Digi21.CrsKit.Interop.Projection.csproj" />
   </ItemGroup>
 
 </Project>
