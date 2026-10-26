@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="PickerDialog.Title" xml:space="preserve"><value>Hautatu koordenatuen erreferentzia-sistema</value></data>
+  <data name="PickerDialog.PrimaryButtonText" xml:space="preserve"><value>Hautatu</value></data>
+  <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Utzi</value></data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu EPSG kodearen edo izenaren arabera…</value></data>
+  <data name="HorizontalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema horizontala</value></data>
+  <data name="HorizontalSuggest.PlaceholderText" xml:space="preserve"><value>Bilatu horizontala (proiektatua / geografikoa)…</value></data>
+  <data name="VerticalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema bertikala</value></data>
+  <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Bertikal ezezaguna</value></data>
+  <data name="VerticalSuggest.PlaceholderText" xml:space="preserve"><value>Bilatu bertikala…</value></data>
+  <data name="ImportPrjButton.Content" xml:space="preserve"><value>Inportatu .prj…</value></data>
+  <data name="ValidateButton.Content" xml:space="preserve"><value>Balioztatu</value></data>
+  <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Itsatsi hemen koordenatu-sistemaren WKT…</value></data>
+  <data name="RemoveFavButton.Content" xml:space="preserve"><value>Kendu</value></data>
+  <data name="AxisOrderLabel.Text" xml:space="preserve"><value>Ardatzen orientazioa</value></data>
+  <data name="AxisEastNorthItem.Content" xml:space="preserve"><value>Ekialdea-Iparraldea</value></data>
+  <data name="AxisNorthEastItem.Content" xml:space="preserve"><value>Iparraldea-Ekialdea</value></data>
+  <data name="CopyWktButton.Content" xml:space="preserve"><value>Kopiatu WKT</value></data>
+  <data name="ExportPrjButton.Content" xml:space="preserve"><value>Esportatu .prj…</value></data>
+  <data name="MemorizeButton.Content" xml:space="preserve"><value>Gogoratu</value></data>
+  <data name="AxisStandard" xml:space="preserve"><value>Estandarra</value></data>
+  <data name="CatGeographic2D" xml:space="preserve"><value>Geografikoa 2D</value></data>
+  <data name="CatGeographic3D" xml:space="preserve"><value>Geografikoa 3D</value></data>
+  <data name="CatProjected" xml:space="preserve"><value>Proiektatua</value></data>
+  <data name="CatVertical" xml:space="preserve"><value>Bertikala</value></data>
+  <data name="CatCompound" xml:space="preserve"><value>Konposatua (H+V)</value></data>
+  <data name="CatManual" xml:space="preserve"><value>Eskuz (WKT)</value></data>
+  <data name="CatFavorites" xml:space="preserve"><value>Gogokoak</value></data>
+  <data name="DetailNoSelection" xml:space="preserve"><value>(hautaketarik ez)</value></data>
+  <data name="DetailNoName" xml:space="preserve"><value>(izenik gabe)</value></data>
+  <data name="DetailError" xml:space="preserve"><value>Errorea</value></data>
+  <data name="FileTypePrj" xml:space="preserve"><value>ESRI proiekzioa</value></data>
+</root>
