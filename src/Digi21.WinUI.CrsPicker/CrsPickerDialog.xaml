@@ -24,8 +24,10 @@
     <StackPanel Width="920" Margin="0,0,16,0" Spacing="8">
         <!-- Text that the application passes in CrsPickerOptions.Subtitle. -->
         <TextBlock Text="{x:Bind VM.Subtitle}" TextWrapping="Wrap" Visibility="{x:Bind VM.HasSubtitle}" />
-        <!-- The vertical margin keeps the keyboard focus rectangle of the check box clear of the subtitle and the category list. -->
-        <CheckBox x:Uid="UnknownCrsCheck" Content="Sistema de referencia de coordenadas desconocido" Margin="0,4,0,4"
+        <!-- The keyboard focus rectangle of a CheckBox extends 7 effective pixels left of the box (CheckBoxFocusVisualMargin); the left
+             margin of 8 effective pixels keeps the focus rectangle's left edge inside the ScrollViewer's clipping area, and the vertical
+             margins keep the rectangle clear of the subtitle and the category list. -->
+        <CheckBox x:Uid="UnknownCrsCheck" Content="Sistema de referencia de coordenadas desconocido" Margin="8,4,0,4"
                   Visibility="{x:Bind VM.OffersUnknownCrs}" IsChecked="{x:Bind VM.IsCrsUnknown, Mode=TwoWay}" />
 
     <Grid ColumnSpacing="12">

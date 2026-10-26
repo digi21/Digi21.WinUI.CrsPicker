@@ -14,7 +14,7 @@
 
   <PropertyGroup>
     <PackageId>Digi21.WinUI.CrsPicker</PackageId>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.0.0-preview.3</Version>
     <Authors>Digi21</Authors>
     <Description>WinUI 3 dialog for choosing a coordinate reference system (CRS): an entry in the EPSG (European Petroleum Survey Group) Geodetic Parameter Dataset, a compound CRS made of a horizontal and a vertical CRS, a favorite CRS, or a CRS given by a Well-Known Text (WKT) definition. Supports x64 only.</Description>
     <PackageTags>crs;epsg;wkt;coordinates;winui;dialog</PackageTags>
