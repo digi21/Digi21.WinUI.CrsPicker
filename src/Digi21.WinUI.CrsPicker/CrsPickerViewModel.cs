@@ -478,7 +478,8 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
 
     // Restores the picker on the system that wkt defines: the unknown local system when OffersUnknownCrs is true and the
     // horizontal component defined by wkt is local; the row of a list category, or the horizontal and vertical rows of the
-    // compound category, when wkt is the catalogue WKT of those EPSG codes; and the manual category with wkt otherwise.
+    // compound category, when wkt equals the catalogue WKT of the corresponding EPSG (European Petroleum Survey Group) codes;
+    // and the manual category with wkt otherwise.
     // When TrySelectListRow or TrySelectCompoundRows succeeds, confirming without changes returns the trimmed wkt, with its
     // axis order and parameters.
     public void RestoreFromWkt(string wkt)
@@ -489,7 +490,7 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
             if (OffersUnknownCrs && CrsCatalog.IsHorizontalComponentLocal(wkt)) { IsCrsUnknown = true; return; }
             if (TrySelectListRow(wkt) || TrySelectCompoundRows(wkt)) return;
         }
-        catch { /* a WKT that crskit cannot parse opens in the manual category, which shows the error */ }
+        catch { /* when CrsEngine cannot parse wkt, the picker opens the manual category, which shows the validation error */ }
 
         SelectedCategoryIndex = Array.FindIndex(CategoryDefs, c => c.Mode == "manual");
         ManualWkt = wkt;

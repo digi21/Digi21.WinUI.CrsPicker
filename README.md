@@ -48,7 +48,8 @@ restores the saved category and choices.
 
 The other options of `CrsPickerOptions`:
 
-- `Title` and `Subtitle`: texts of the dialog, already translated.
+- `Title` and `Subtitle`: the dialog title and the text shown below the title. The application passes both texts in the
+  user's language.
 - `InitialWkt`: the WKT definition of the system that the dialog selects when `InitialSelection` has no picker state, for
   example the system that a LAS file declares. The dialog selects the unknown-system check box when `OffersUnknownCrs` is
   true and the horizontal component of the WKT is local; confirmation then returns `CrsEngine.GetUnknownLocalWkt()`.

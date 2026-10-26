@@ -49,7 +49,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Mode panels (only one visible at a time), disabled while the unknown system is checked -->
+            <!-- Mode panels (only one visible at a time), disabled while the unknown-system check box is checked -->
             <ContentControl Grid.Row="0" IsEnabled="{x:Bind VM.IsCategorySelectionEnabled, Mode=OneWay}"
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <Grid>
