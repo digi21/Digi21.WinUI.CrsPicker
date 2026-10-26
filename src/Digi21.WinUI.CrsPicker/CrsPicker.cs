@@ -6,7 +6,7 @@ namespace Digi21.WinUI.CrsPicker;
 /// <summary>Options of one call to <see cref="CrsPicker.PickAsync"/>.</summary>
 public sealed record CrsPickerOptions
 {
-    /// <summary>Path of the JSON file that stores the favorite coordinate reference systems, for example
+    /// <summary>Path of the JavaScript Object Notation (JSON) file that stores the favorite coordinate reference systems, for example
     /// %LOCALAPPDATA%\MyApp\crs-favorites.json. The picker creates the file and its directory when the user saves the first favorite.</summary>
     public required string FavoritesFilePath { get; init; }
 

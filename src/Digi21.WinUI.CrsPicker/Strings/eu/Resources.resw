@@ -55,10 +55,10 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Utzi</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu EPSG kodearen edo izenaren arabera…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema horizontala</value></data>
-  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu horizontala (proiektatua / geografikoa)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu koordenatu-sistema horizontala (proiektatua / geografikoa)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Koordenatu-sistema bertikala</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Bertikal ezezaguna</value></data>
-  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu bertikala…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Bilatu koordenatu-sistema bertikala…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>Inportatu .prj…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Balioztatu</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Itsatsi hemen koordenatu-sistemaren WKT…</value></data>

@@ -2,7 +2,7 @@ using Digi21.CrsKit.Interop;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// One CRS row of the picker lists; DisplayName formats the EPSG code and the CRS name when accessed.
+// One coordinate reference system (CRS) row of the picker lists; DisplayName formats the European Petroleum Survey Group (EPSG) code and the CRS name when accessed.
 internal sealed record CrsRow(int Code, string Name, string Kind)
 {
     public string DisplayName => $"EPSG:{Code} — {Name}";

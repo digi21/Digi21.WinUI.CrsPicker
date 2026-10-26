@@ -6,8 +6,9 @@ using WinRT.Interop;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// Reads and writes the WKT of a coordinate reference system in ESRI .prj files and in .wkt files. The pickers need the HWND of the window that hosts the dialog,
-// which the XamlRoot gives through its AppWindowId.
+// Reads and writes Well-Known Text (WKT) definitions of coordinate reference systems in ESRI .prj files and .wkt files.
+// The file pickers need the native window handle (HWND) of the window that hosts the dialog;
+// Win32Interop.GetWindowFromWindowId obtains it from root.ContentIslandEnvironment.AppWindowId.
 internal sealed class PrjFilePicker(XamlRoot root)
 {
     private nint Hwnd => Win32Interop.GetWindowFromWindowId(root.ContentIslandEnvironment.AppWindowId);

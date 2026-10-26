@@ -55,10 +55,10 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher par code EPSG ou nom…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Système de coordonnées horizontal</value></data>
-  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher horizontal (projeté / géographique)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher un système de coordonnées horizontal (projeté ou géographique)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Système de coordonnées vertical</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Vertical inconnu</value></data>
-  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher vertical…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher un système de coordonnées vertical…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>Importer .prj…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Valider</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Collez ici le WKT du système de coordonnées…</value></data>

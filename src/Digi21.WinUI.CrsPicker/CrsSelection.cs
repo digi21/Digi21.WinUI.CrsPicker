@@ -5,12 +5,12 @@ namespace Digi21.WinUI.CrsPicker;
 /// <summary>Contains the display name and the Well-Known Text (WKT) definition of a coordinate reference system.
 /// CrsEngine.CreateTransformationFromWkt accepts this WKT.</summary>
 /// <param name="PickerState">Category and choices that the picker restores when it receives this selection in
-/// CrsPickerOptions.InitialSelection. It is null for the favorites that JsonFavoritesStore loads and for selections
+/// CrsPickerOptions.InitialSelection. PickerState is null for the favorites that JsonFavoritesStore loads and for selections
 /// constructed without picker state.</param>
 public sealed record CrsSelection(
     string DisplayName,
     string Wkt,
-    // The JSON keys keep the names that applications already store in their settings.
+    // Serializes PickerState as the JavaScript Object Notation (JSON) property "Pick".
     [property: JsonPropertyName("Pick")] CrsPickState? PickerState = null);
 
 /// <summary>Stores the index of the selected picker category and the values that restore that category. Only the fields

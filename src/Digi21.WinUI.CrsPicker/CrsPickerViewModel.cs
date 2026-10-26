@@ -179,7 +179,7 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
         RefilterList();
     }
 
-    // Narrow the visible rows to those matching ListSearchText; empty text shows the entire kind.
+    // Filters _listRows with ListSearchText and assigns the matching rows to ListItems; an empty search text keeps every row.
     private void RefilterList() =>
         ListItems = _listRows is null ? Array.Empty<CrsRow>() : Filter(_listRows, ListSearchText).ToList();
 
@@ -386,7 +386,8 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
 
     // ---- confirmation / shared state ----------------------------------------
 
-    // Sets Result and returns true when the candidate WKT is not empty; otherwise sets Result to null and returns false,
+    // Sets Result to the selected coordinate reference system and returns true when the candidate Well-Known Text (WKT)
+    // definition is not empty; otherwise sets Result to null and returns false,
     // so the dialog stays open.
     public bool Confirm()
     {

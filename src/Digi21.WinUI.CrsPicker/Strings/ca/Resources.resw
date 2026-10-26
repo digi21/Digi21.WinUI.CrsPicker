@@ -55,10 +55,10 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Cancel·la</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Cerca per codi EPSG o nom…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Sistema de coordenades horitzontal</value></data>
-  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca horitzontal (projectat / geogràfic)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca un sistema de coordenades horitzontal (projectat o geogràfic)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Sistema de coordenades vertical</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Vertical desconegut</value></data>
-  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca vertical…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca un sistema de coordenades vertical…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>Importa .prj…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Valida</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Enganxa aquí el WKT del sistema de coordenades…</value></data>

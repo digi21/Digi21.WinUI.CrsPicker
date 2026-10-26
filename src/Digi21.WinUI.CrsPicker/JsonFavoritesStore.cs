@@ -6,7 +6,8 @@ using System.Text.Json;
 
 namespace Digi21.WinUI.CrsPicker;
 
-// The favorite coordinate reference systems (name -> WKT), stored as JSON in the file that CrsPickerOptions.FavoritesFilePath names.
+// The favorite coordinate reference systems (name -> Well-Known Text definition), stored as JavaScript Object Notation (JSON)
+// in the file specified by CrsPickerOptions.FavoritesFilePath.
 internal sealed class JsonFavoritesStore(string filePath)
 {
 

@@ -83,7 +83,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock x:Uid="HorizontalLabel" Grid.Row="0" Text="Sistema de coordenadas horizontal"
                                    Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                        <TextBox x:Uid="HorizontalSearchBox" Grid.Row="1" PlaceholderText="Buscar horizontal (proyectado / geográfico)…"
+                        <TextBox x:Uid="HorizontalSearchBox" Grid.Row="1" PlaceholderText="Buscar un sistema de coordenadas horizontal (proyectado o geográfico)…"
                                  Text="{x:Bind VM.HorizontalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <ListView Grid.Row="2" SelectionMode="Single"
                                   ItemsSource="{x:Bind VM.HorizontalItems, Mode=OneWay}"
@@ -110,7 +110,7 @@
                                    Style="{ThemeResource BodyStrongTextBlockStyle}" />
                         <CheckBox x:Uid="UnknownVerticalCheck" Grid.Row="1" Content="Vertical desconocido"
                                   IsChecked="{x:Bind VM.IsVerticalCrsUnknown, Mode=TwoWay}" />
-                        <TextBox x:Uid="VerticalSearchBox" Grid.Row="2" PlaceholderText="Buscar vertical…"
+                        <TextBox x:Uid="VerticalSearchBox" Grid.Row="2" PlaceholderText="Buscar un sistema de coordenadas vertical…"
                                  IsEnabled="{x:Bind VM.CompoundVerticalEnabled, Mode=OneWay}"
                                  Text="{x:Bind VM.VerticalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <ListView Grid.Row="3" SelectionMode="Single"

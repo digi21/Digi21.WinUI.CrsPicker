@@ -55,10 +55,10 @@
   <data name="PickerDialog.CloseButtonText" xml:space="preserve"><value>Annulla</value></data>
   <data name="SearchBox.PlaceholderText" xml:space="preserve"><value>Cerca per codice EPSG o nome…</value></data>
   <data name="HorizontalLabel.Text" xml:space="preserve"><value>Sistema di coordinate orizzontale</value></data>
-  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca orizzontale (proiettato / geografico)…</value></data>
+  <data name="HorizontalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca un sistema di coordinate orizzontale (proiettato o geografico)…</value></data>
   <data name="VerticalLabel.Text" xml:space="preserve"><value>Sistema di coordinate verticale</value></data>
   <data name="UnknownVerticalCheck.Content" xml:space="preserve"><value>Verticale sconosciuto</value></data>
-  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca verticale…</value></data>
+  <data name="VerticalSearchBox.PlaceholderText" xml:space="preserve"><value>Cerca un sistema di coordinate verticale…</value></data>
   <data name="ImportPrjButton.Content" xml:space="preserve"><value>Importa .prj…</value></data>
   <data name="ValidateButton.Content" xml:space="preserve"><value>Convalida</value></data>
   <data name="ManualWktBox.PlaceholderText" xml:space="preserve"><value>Incolla qui il WKT del sistema di coordinate…</value></data>
