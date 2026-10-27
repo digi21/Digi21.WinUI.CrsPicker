@@ -14,7 +14,7 @@
 
   <PropertyGroup>
     <PackageId>Digi21.WinUI.CrsPicker</PackageId>
-    <Version>1.0.0-preview.4</Version>
+    <Version>1.0.0-preview.5</Version>
     <Authors>Digi21</Authors>
     <Description>WinUI 3 dialog for choosing a coordinate reference system (CRS): an entry in the EPSG (European Petroleum Survey Group) Geodetic Parameter Dataset, a compound CRS made of a horizontal and a vertical CRS, a favorite CRS, or a CRS given by a Well-Known Text (WKT) definition. Supports x64 only.</Description>
     <PackageTags>crs;epsg;wkt;coordinates;winui;dialog</PackageTags>
@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Digi21.CrsKit.Interop" Version="1.0.0-preview.2" />
+    <PackageReference Include="Digi21.CrsKit.Interop" Version="1.0.0-preview.4" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260416003" />
     <!-- PrivateAssets="all" excludes Microsoft.Windows.SDK.BuildTools from the NuGet package dependencies. -->
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1721" PrivateAssets="all" />
