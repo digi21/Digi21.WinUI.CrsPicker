@@ -225,6 +225,9 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
     partial void OnSelectedAxisOrderIndexChanged(int value)
     {
         if (value < 0) return;   // the dialog clears the selection for a moment to redraw the "Standard" label
+        // While IsCrsUnknown is true, the candidate stays the unknown local system: OnIsCrsUnknownChanged resets the "Standard"
+        // label, and the dialog then selects the first axis order again, while the list keeps its selected row.
+        if (IsCrsUnknown) return;
         if (_mode == "list" && SelectedListItem is not null) LoadListCandidate(SelectedListItem.Code);
     }
 
@@ -412,15 +415,20 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
 
     // ---- confirmation / shared state ----------------------------------------
 
-    // Sets Result to the selected coordinate reference system and returns true when the candidate Well-Known Text (WKT)
-    // definition is not empty; otherwise sets Result to null and returns false,
-    // so the dialog stays open.
+    // Sets Result to the unknown local system and returns true while IsCrsUnknown is true. Otherwise sets Result to the selected
+    // coordinate reference system and returns true when the candidate Well-Known Text (WKT) definition is not empty, or sets
+    // Result to null and returns false, so the dialog stays open.
     public bool Confirm()
     {
-        if (_candidateWkt.Length == 0) { Result = null; return false; }
-
         // The unknown local system has no category to restore.
-        if (IsCrsUnknown) { Result = new CrsSelection(_candidateName, _candidateWkt); return true; }
+        if (IsCrsUnknown)
+        {
+            var unknownWkt = CrsCatalog.GetUnknownLocalWkt();
+            Result = new CrsSelection(CrsCatalog.GetCrsNameFromWkt(unknownWkt), unknownWkt);
+            return true;
+        }
+
+        if (_candidateWkt.Length == 0) { Result = null; return false; }
 
         // Record how this selection was made so the picker can be reopened on the same option.
         var pick = _mode switch
