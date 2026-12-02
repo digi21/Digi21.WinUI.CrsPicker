@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -19,7 +20,19 @@ public sealed partial class CrsPickerDialog : ContentDialog
 
         // When the unknown-system check box is visible, ContentDialog initially gives it keyboard focus. When the categories are enabled
         // and the visible category has a text box, the Opened handler focuses that text box so that the user can enter text immediately.
-        Opened += (_, _) => GetInitialFocusTextBox()?.Focus(FocusState.Programmatic);
+        Opened += (_, _) =>
+        {
+            GetInitialFocusTextBox()?.Focus(FocusState.Programmatic);
+            // Low dispatcher priority lets the visible lists complete their initial layout before ScrollSelectedRowsIntoView scrolls them.
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, ScrollSelectedRowsIntoView);
+        };
+    }
+
+    // Requests scrolling to the selected row, with leading alignment, in each list that has a selection; collapsed lists do not scroll.
+    private void ScrollSelectedRowsIntoView()
+    {
+        foreach (var list in new[] { ListRowsList, HorizontalRowsList, VerticalRowsList, FavoritesList })
+            if (list.SelectedItem is { } selected) list.ScrollIntoView(selected, ScrollIntoViewAlignment.Leading);
     }
 
     // GetInitialFocusTextBox returns the text box of the visible category, or null when the unknown-system check box disables the

@@ -66,7 +66,7 @@
                     </Grid.RowDefinitions>
                     <TextBox x:Name="SearchBox" x:Uid="SearchBox" Grid.Row="0" PlaceholderText="Buscar por código EPSG o nombre…"
                              Text="{x:Bind VM.ListSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <ListView Grid.Row="1" SelectionMode="Single"
+                    <ListView x:Name="ListRowsList" Grid.Row="1" SelectionMode="Single"
                               ItemsSource="{x:Bind VM.ListItems, Mode=OneWay}"
                               SelectedItem="{x:Bind VM.SelectedListItem, Mode=TwoWay}"
                               DoubleTapped="OnItemDoubleTapped"
@@ -97,7 +97,7 @@
                                    Style="{ThemeResource BodyStrongTextBlockStyle}" />
                         <TextBox x:Name="HorizontalSearchBox" x:Uid="HorizontalSearchBox" Grid.Row="1" PlaceholderText="Buscar un sistema de coordenadas horizontal (proyectado o geográfico)…"
                                  Text="{x:Bind VM.HorizontalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <ListView Grid.Row="2" SelectionMode="Single"
+                        <ListView x:Name="HorizontalRowsList" Grid.Row="2" SelectionMode="Single"
                                   ItemsSource="{x:Bind VM.HorizontalItems, Mode=OneWay}"
                                   SelectedItem="{x:Bind VM.SelectedHorizontal, Mode=TwoWay}"
                                   DoubleTapped="OnItemDoubleTapped"
@@ -125,7 +125,7 @@
                         <TextBox x:Uid="VerticalSearchBox" Grid.Row="2" PlaceholderText="Buscar un sistema de coordenadas vertical…"
                                  IsEnabled="{x:Bind VM.CompoundVerticalEnabled, Mode=OneWay}"
                                  Text="{x:Bind VM.VerticalSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <ListView Grid.Row="3" SelectionMode="Single"
+                        <ListView x:Name="VerticalRowsList" Grid.Row="3" SelectionMode="Single"
                                   IsEnabled="{x:Bind VM.CompoundVerticalEnabled, Mode=OneWay}"
                                   ItemsSource="{x:Bind VM.VerticalItems, Mode=OneWay}"
                                   SelectedItem="{x:Bind VM.SelectedVertical, Mode=TwoWay}"
@@ -163,7 +163,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Button x:Uid="RemoveFavButton" Grid.Row="0" Content="Quitar" Command="{x:Bind VM.RemoveFavoriteCommand}" />
-                    <ListView Grid.Row="1" SelectionMode="Single"
+                    <ListView x:Name="FavoritesList" Grid.Row="1" SelectionMode="Single"
                               ItemsSource="{x:Bind VM.Favorites, Mode=OneWay}"
                               SelectedItem="{x:Bind VM.SelectedFavorite, Mode=TwoWay}"
                               DoubleTapped="OnItemDoubleTapped"
