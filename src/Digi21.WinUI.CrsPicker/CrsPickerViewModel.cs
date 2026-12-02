@@ -180,6 +180,8 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
 
     // Token search: every whitespace-separated word must appear (in any order) in the
     // normalized name or code, so "WGS84 30N" finds "WGS 84 / UTM zone 30N".
+    // Rows whose code equals a token come first, because the normalized name of "Pulkovo 1942(58)" also contains "4258";
+    // OrderBy is stable: it keeps the input order among the rows with an exact code match and among the other rows.
     private static IEnumerable<CrsRow> Filter(IEnumerable<CrsRow> rows, string text)
     {
         var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
@@ -192,7 +194,8 @@ internal sealed partial class CrsPickerViewModel : ObservableObject
             var name = NormalizeSearchText(r.Name);
             var code = r.Code.ToString();
             return tokens.All(t => name.Contains(t) || code.Contains(t));
-        });
+        })
+        .OrderBy(r => tokens.Contains(r.Code.ToString()) ? 0 : 1);
     }
 
     // Load the current list kind's rows and show them all up front (mirrors PrepareCompound).
